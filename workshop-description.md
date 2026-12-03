@@ -35,7 +35,7 @@
 
 ## 反馈
 
-遇到报错、显示错位或有改进建议，请附带游戏版本、模组版本（当前 v1.10）、你的操作、截图以及一段 `Player.log`：
+遇到报错、显示错位或有改进建议，请附带游戏版本、模组版本（当前 v1.11）、你的操作、截图以及一段 `Player.log`：
 
 - 创意工坊评论（本页）
 - GitHub Issues：[Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges/issues)
@@ -43,6 +43,9 @@
 源码：[Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges)
 
 ## 更新历史
+
+**v1.11**
+- 修复中文环境下导致上层囤水者等买家不识别纯水、优质水的问题（改从水瓶精灵、净水操作与标签 UI 入口刷新角标，不再于加载早期触碰 `WaterFeatureHelper` 静态初始化）
 
 **v1.10**
 - 读档后葡萄等需工具的角标会自动出现，不必再挪动物品栏
@@ -95,11 +98,13 @@ Disable and restart. Display-only; saves and items stay untouched.
 
 ## Feedback
 
-Please include game version, mod version (v1.10), what happened, a screenshot, and `Player.log` in workshop comments or [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues).
+Please include game version, mod version (v1.11), what happened, a screenshot, and `Player.log` in workshop comments or [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues).
 
 Source: [Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges)
 
 ## Changelog
+
+**v1.11** Fixed non-English water buyers (e.g. Upper-level Water Stockpiler) failing to recognize Pure / High-Quality water by avoiding early static init of `WaterFeatureHelper` during mod load.
 
 **v1.10** Berry badges reappear after loading a save without shuffling inventory; water badges refresh immediately after identify-and-match-label.
 

@@ -1,11 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 
 namespace ItemBadges
 {
     /// <summary>
-    /// 物品刷新、旋转与拖拽显隐后重绘角标。水质鉴定/匹配标签、纯度改写后补一次 Apply。
+    /// 物品刷新、旋转与拖拽显隐后重绘角标。纯度/净化、标签匹配改写后补一次 Apply。
+    /// 禁止直接补丁 WaterFeatureHelper：PatchAll 会在切语言前触发其静态构造，把 PURE_WATER_DISPLAY 等锁死为英文。
     /// 拿起/放下检测仪、放大镜，或改走私者暗格时刷新全部。
     /// </summary>
     [HarmonyPatch]
@@ -171,8 +173,8 @@ namespace ItemBadges
         }
     }
 
-    [HarmonyPatch(typeof(WaterFeatureHelper), nameof(WaterFeatureHelper.InitWaterFeature))]
-    internal static class InitWaterFeaturePatch
+    [HarmonyPatch(typeof(SpriteHelper), nameof(SpriteHelper.UpdateWaterContainerSprite))]
+    internal static class UpdateWaterContainerSpritePatch
     {
         private static void Postfix(GameItem gameItem)
         {
@@ -180,26 +182,86 @@ namespace ItemBadges
         }
     }
 
-    [HarmonyPatch(typeof(WaterFeatureHelper), nameof(WaterFeatureHelper.UpdateWaterFeature))]
-    internal static class UpdateWaterFeaturePatch
+    [HarmonyPatch]
+    internal static class WaterMutatePatch
     {
-        private static void Postfix(GameItem gameItem)
+        private static IEnumerable<MethodBase> TargetMethods()
         {
-            BadgeRenderer.ApplyItem(gameItem);
+            yield return AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.OnWaterPurificationTabletAdded));
+            yield return AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.OnWaterPurificationTabletAdded2));
+            yield return AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.PurifyToBaseWater));
+            yield return AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.OnUVUsed));
+            yield return AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.RemoveContaminantFromContainer));
+            yield return AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.EmptyContainer));
+        }
+
+        private static void Postfix(GameItem __0)
+        {
+            BadgeRenderer.ApplyItem(__0);
         }
     }
 
-    [HarmonyPatch(typeof(WaterFeatureHelper), nameof(WaterFeatureHelper.OnWaterLabelUpdated), new Type[] { typeof(ItemFeature), typeof(int) })]
-    internal static class OnWaterLabelUpdatedPatch
+    [HarmonyPatch(typeof(ItemFeature), nameof(ItemFeature.ExposeFeature))]
+    internal static class ExposeFeaturePatch
     {
-        private static void Postfix(ItemFeature itemFeature)
+        private static void Postfix(ItemFeature __instance)
         {
-            if (itemFeature == null)
+            if (__instance == null || EmporiumEntry.Instance == null)
             {
                 return;
             }
 
-            BadgeRenderer.ApplyItem(itemFeature.GetParentItem());
+            GameItem parent = __instance.GetParentItem();
+            if (parent == null)
+            {
+                return;
+            }
+
+            BadgeRenderer.ApplyItem(parent);
+            // MatchWaterLabel / OnMatch 在 ExposeFeature 之后才调 OnWaterLabelUpdated 写入 customIntValue1。
+            ModHelper.Delay(ModEntry.MOD_ID, 0f, () => BadgeRenderer.ApplyItem(parent));
+        }
+    }
+
+    [HarmonyPatch]
+    internal static class LabelerElementStartPatch
+    {
+        private static MethodBase TargetMethod()
+        {
+            return AccessTools.Method(typeof(LabelerElement), "Start");
+        }
+
+        private static void Postfix(LabelerElement __instance, ItemFeature ___thisFeature)
+        {
+            if (__instance == null || __instance.dropdown == null || ___thisFeature == null || EmporiumEntry.Instance == null)
+            {
+                return;
+            }
+
+            GameItem parent = ___thisFeature.GetParentItem();
+            if (parent == null)
+            {
+                return;
+            }
+
+            __instance.dropdown.onValueChanged.AddListener(_ =>
+            {
+                ModHelper.Delay(ModEntry.MOD_ID, 0f, () => BadgeRenderer.ApplyItem(parent));
+            });
+        }
+    }
+
+    [HarmonyPatch(typeof(LabelerUIManager), nameof(LabelerUIManager.CloseUI))]
+    internal static class LabelerClosePatch
+    {
+        private static void Prefix(GameItem ___curItem, out GameItem __state)
+        {
+            __state = ___curItem;
+        }
+
+        private static void Postfix(GameItem __state)
+        {
+            BadgeRenderer.ApplyItem(__state);
         }
     }
 
