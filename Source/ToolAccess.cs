@@ -51,6 +51,12 @@ namespace ItemBadges
             cacheValid = false;
         }
 
+        public static void Scan()
+        {
+            cacheValid = false;
+            Ensure();
+        }
+
         public static void ForEachItem(Action<GameItem> visit)
         {
             if (visit == null)

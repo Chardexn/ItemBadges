@@ -55,7 +55,7 @@ namespace ItemBadges
 
         public static void RefreshWorld()
         {
-            ToolAccess.Invalidate();
+            ToolAccess.Scan();
             ToolAccess.ForEachItem(ApplyItem);
         }
 

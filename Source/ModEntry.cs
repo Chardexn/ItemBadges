@@ -32,6 +32,7 @@ namespace ItemBadges
             IngotBadge.Register();
             ChemBadge.Register();
             ModHook.OnGameLoadedLate += OnGameLoaded;
+            ModHook.OnShutterOpenedLate += OnShutterOpened;
             ModHook.OnWakingUpLate += OnNightlyRefresh;
             ModHook.OnHandlingNightlyServicesLate += OnNightlyRefresh;
             ModHelper.AddDebugFunction(MOD_ID, ModHelper.DEBUG_CATEGORY_SPAWN, "IB Berries", BerryBadge.SpawnSamples);
@@ -52,6 +53,7 @@ namespace ItemBadges
         public void OnDisable()
         {
             ModHook.OnGameLoadedLate -= OnGameLoaded;
+            ModHook.OnShutterOpenedLate -= OnShutterOpened;
             ModHook.OnWakingUpLate -= OnNightlyRefresh;
             ModHook.OnHandlingNightlyServicesLate -= OnNightlyRefresh;
             BadgeRegistry.Clear();
@@ -61,7 +63,15 @@ namespace ItemBadges
         private static void OnGameLoaded()
         {
             BadgeRenderer.RefreshWorld();
+            // 读档时工具箱格子/标签可能晚于 OnGameLoadedLate 才就绪。
             ModHelper.Delay(MOD_ID, 0.25f, BadgeRenderer.RefreshWorld);
+            ModHelper.Delay(MOD_ID, 1f, BadgeRenderer.RefreshWorld);
+            ModHelper.Delay(MOD_ID, 2.5f, BadgeRenderer.RefreshWorld);
+        }
+
+        private static void OnShutterOpened()
+        {
+            BadgeRenderer.RefreshWorld();
         }
 
         private static void OnNightlyRefresh()

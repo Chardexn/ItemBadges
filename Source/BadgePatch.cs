@@ -5,7 +5,7 @@ using HarmonyLib;
 namespace ItemBadges
 {
     /// <summary>
-    /// 物品刷新、旋转与拖拽显隐后重绘角标。纯度/净化改写后补一次 Apply。
+    /// 物品刷新、旋转与拖拽显隐后重绘角标。水质鉴定/匹配标签、纯度改写后补一次 Apply。
     /// 拿起/放下检测仪、放大镜，或改走私者暗格时刷新全部。
     /// </summary>
     [HarmonyPatch]
@@ -171,12 +171,35 @@ namespace ItemBadges
         }
     }
 
-    [HarmonyPatch(typeof(WaterFeatureHelper), nameof(WaterFeatureHelper.SetPresumedPurity))]
-    internal static class SetPresumedPurityPatch
+    [HarmonyPatch(typeof(WaterFeatureHelper), nameof(WaterFeatureHelper.InitWaterFeature))]
+    internal static class InitWaterFeaturePatch
     {
         private static void Postfix(GameItem gameItem)
         {
             BadgeRenderer.ApplyItem(gameItem);
+        }
+    }
+
+    [HarmonyPatch(typeof(WaterFeatureHelper), nameof(WaterFeatureHelper.UpdateWaterFeature))]
+    internal static class UpdateWaterFeaturePatch
+    {
+        private static void Postfix(GameItem gameItem)
+        {
+            BadgeRenderer.ApplyItem(gameItem);
+        }
+    }
+
+    [HarmonyPatch(typeof(WaterFeatureHelper), nameof(WaterFeatureHelper.OnWaterLabelUpdated), new Type[] { typeof(ItemFeature), typeof(int) })]
+    internal static class OnWaterLabelUpdatedPatch
+    {
+        private static void Postfix(ItemFeature itemFeature)
+        {
+            if (itemFeature == null)
+            {
+                return;
+            }
+
+            BadgeRenderer.ApplyItem(itemFeature.GetParentItem());
         }
     }
 
