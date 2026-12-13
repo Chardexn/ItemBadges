@@ -66,5 +66,54 @@ namespace ItemBadges
             Color fill = color ?? BadgePalette.ForDelta(delta);
             return new Badge(fill, FormatDelta(delta), ArrowForDelta(delta));
         }
+
+        public bool VisuallyEquals(Badge other, BadgeStyle style)
+        {
+            Color32 a = Color;
+            Color32 b = other.Color;
+            if (a.r != b.r || a.g != b.g || a.b != b.b)
+            {
+                return false;
+            }
+
+            return Glyph(style) == other.Glyph(style);
+        }
+    }
+
+    /// <summary>
+    /// 解析结果：Primary 为主角标（或真实纯度），Secondary 为可选次角标（标签纯度）。
+    /// </summary>
+    internal readonly struct BadgeResult
+    {
+        public readonly Badge Primary;
+        public readonly Badge? Secondary;
+
+        public bool HasDual => Secondary.HasValue;
+
+        public BadgeResult(Badge primary, Badge? secondary = null)
+        {
+            Primary = primary;
+            Secondary = secondary;
+        }
+
+        public static BadgeResult Single(Badge badge)
+        {
+            return new BadgeResult(badge, null);
+        }
+
+        public static BadgeResult Dual(Badge real, Badge label)
+        {
+            if (real.VisuallyEquals(label, BadgeConfig.Style))
+            {
+                return new BadgeResult(real, null);
+            }
+
+            return new BadgeResult(real, label);
+        }
+
+        public static implicit operator BadgeResult(Badge badge)
+        {
+            return new BadgeResult(badge, null);
+        }
     }
 }

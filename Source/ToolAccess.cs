@@ -24,7 +24,7 @@ namespace ItemBadges
         public static bool HasWaterTester()
         {
             Ensure();
-            return hasWaterTester;
+            return hasWaterTester || hasChemScanner;
         }
 
         public static bool HasChemScanner()

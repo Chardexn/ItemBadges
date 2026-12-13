@@ -13,26 +13,51 @@ namespace ItemBadges
         #region MARK: 注册
         public static void Register()
         {
-            BadgeRegistry.Register(Key, TryGet);
+            BadgeRegistry.Register(Key, TryGetResult);
         }
         #endregion
 
         #region MARK: 映射
-        public static Badge? TryGet(GameItem item)
+        public static BadgeResult? TryGetResult(GameItem item)
         {
             if (!BadgeConfig.IngotEnabled || item == null || !item.IsTag(IngotPurityHelper.INGOT_PURITY_TAG))
             {
                 return null;
             }
 
-            string purity = BadgeConfig.UseRealPurity
-                ? IngotPurityHelper.GetPurity(item)
-                : IngotPurityHelper.GetFakePurity(item);
-            if (string.IsNullOrEmpty(purity))
+            string realId = IngotPurityHelper.GetPurity(item);
+            string fakeId = IngotPurityHelper.GetFakePurity(item);
+            Badge? real = BadgeFromPurity(realId);
+            Badge? label = BadgeFromPurity(string.IsNullOrEmpty(fakeId) ? realId : fakeId);
+
+            PurityMode mode = BadgeConfig.PurityDisplay;
+            if (mode == PurityMode.Label)
             {
-                purity = IngotPurityHelper.GetPurity(item);
+                return label.HasValue ? BadgeResult.Single(label.Value) : (BadgeResult?)null;
             }
 
+            bool canSeeReal = ScanTracker.CanShowReal(item);
+            if (mode == PurityMode.Real)
+            {
+                return canSeeReal && real.HasValue ? BadgeResult.Single(real.Value) : (BadgeResult?)null;
+            }
+
+            if (!canSeeReal)
+            {
+                return label.HasValue ? BadgeResult.Single(label.Value) : (BadgeResult?)null;
+            }
+
+            if (real.HasValue && label.HasValue)
+            {
+                return BadgeResult.Dual(real.Value, label.Value);
+            }
+
+            Badge? fallback = real ?? label;
+            return fallback.HasValue ? BadgeResult.Single(fallback.Value) : (BadgeResult?)null;
+        }
+
+        private static Badge? BadgeFromPurity(string purity)
+        {
             if (string.IsNullOrEmpty(purity)
                 || !IngotPurityHelper.ingotPurities.TryGetValue(purity, out IngotPurityHelper.IngotPurity data))
             {

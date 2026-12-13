@@ -6,8 +6,10 @@ using HarmonyLib;
 namespace ItemBadges
 {
     /// <summary>
-    /// 物品刷新、旋转与拖拽显隐后重绘角标。纯度/净化、标签匹配改写后补一次 Apply。
-    /// 禁止直接补丁 WaterFeatureHelper：PatchAll 会在切语言前触发其静态构造，把 PURE_WATER_DISPLAY 等锁死为英文。
+    /// 物品刷新、旋转与拖拽显隐后重绘角标。标签匹配改写后补一次 Apply。
+    /// 禁止在主菜单 PatchAll 阶段直接补丁 WaterFeatureHelper / WaterHelper / MachinePurifier / SpriteHelper：
+    /// 会提前触发静态构造，把 PURE_WATER_DISPLAY、Liquid.Liquids 等锁死为系统默认语言。
+    /// 这些补丁统一放到 LatePatches 在进游戏后应用。
     /// 拿起/放下检测仪、放大镜，或改走私者暗格时刷新全部。
     /// </summary>
     [HarmonyPatch]
@@ -146,61 +148,6 @@ namespace ItemBadges
         }
     }
 
-    [HarmonyPatch(typeof(ChemicalProductHelper), nameof(ChemicalProductHelper.GradeProduct))]
-    internal static class GradeProductPatch
-    {
-        private static void Postfix(GameItem item)
-        {
-            BadgeRenderer.ApplyItem(item);
-        }
-    }
-
-    [HarmonyPatch(typeof(ChemicalProductHelper), nameof(ChemicalProductHelper.SetPurityFeature), new Type[] { typeof(GameItem), typeof(ItemCondition), typeof(ItemCondition) })]
-    internal static class SetPurityFeaturePatch
-    {
-        private static void Postfix(GameItem item)
-        {
-            BadgeRenderer.ApplyItem(item);
-        }
-    }
-
-    [HarmonyPatch(typeof(MachinePurifier), nameof(MachinePurifier.PurifyContainer))]
-    internal static class PurifyContainerPatch
-    {
-        private static void Postfix(GameItem waterContainer)
-        {
-            BadgeRenderer.ApplyItem(waterContainer);
-        }
-    }
-
-    [HarmonyPatch(typeof(SpriteHelper), nameof(SpriteHelper.UpdateWaterContainerSprite))]
-    internal static class UpdateWaterContainerSpritePatch
-    {
-        private static void Postfix(GameItem gameItem)
-        {
-            BadgeRenderer.ApplyItem(gameItem);
-        }
-    }
-
-    [HarmonyPatch]
-    internal static class WaterMutatePatch
-    {
-        private static IEnumerable<MethodBase> TargetMethods()
-        {
-            yield return AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.OnWaterPurificationTabletAdded));
-            yield return AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.OnWaterPurificationTabletAdded2));
-            yield return AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.PurifyToBaseWater));
-            yield return AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.OnUVUsed));
-            yield return AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.RemoveContaminantFromContainer));
-            yield return AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.EmptyContainer));
-        }
-
-        private static void Postfix(GameItem __0)
-        {
-            BadgeRenderer.ApplyItem(__0);
-        }
-    }
-
     [HarmonyPatch(typeof(ItemFeature), nameof(ItemFeature.ExposeFeature))]
     internal static class ExposeFeaturePatch
     {
@@ -262,15 +209,6 @@ namespace ItemBadges
         private static void Postfix(GameItem __state)
         {
             BadgeRenderer.ApplyItem(__state);
-        }
-    }
-
-    [HarmonyPatch(typeof(GunHelper), nameof(GunHelper.SetEquipmentCondition))]
-    internal static class SetEquipmentConditionPatch
-    {
-        private static void Postfix(GameItem item)
-        {
-            BadgeRenderer.ApplyItem(item);
         }
     }
 }

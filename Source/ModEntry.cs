@@ -56,12 +56,18 @@ namespace ItemBadges
             ModHook.OnShutterOpenedLate -= OnShutterOpened;
             ModHook.OnWakingUpLate -= OnNightlyRefresh;
             ModHook.OnHandlingNightlyServicesLate -= OnNightlyRefresh;
+            BadgeRenderer.StopLoop();
+            LatePatches.Remove();
+            ScanTracker.Clear();
             BadgeRegistry.Clear();
             ModHelper.RemoveDebugFunctions(MOD_ID);
         }
 
         private static void OnGameLoaded()
         {
+            ScanTracker.Clear();
+            LatePatches.Apply();
+            BadgeRenderer.StartLoop();
             BadgeRenderer.RefreshWorld();
             // 读档时工具箱格子/标签可能晚于 OnGameLoadedLate 才就绪。
             ModHelper.Delay(MOD_ID, 0.25f, BadgeRenderer.RefreshWorld);

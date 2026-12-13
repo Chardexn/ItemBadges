@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
@@ -14,6 +15,7 @@ namespace ItemBadges
     internal static class BadgeRenderer
     {
         private const int InsetPx = 1;
+        private const float AlternateIntervalSec = 1.0f;
 
         private static readonly ConditionalWeakTable<GameItemElement, Nodes> NodeTable =
             new ConditionalWeakTable<GameItemElement, Nodes>();
@@ -22,6 +24,105 @@ namespace ItemBadges
             new List<WeakReference<GameItemElement>>();
 
         private static bool loggedError;
+        private static bool loopRunning;
+        private static bool showLabelPhase;
+        private static bool holdKeyDown;
+
+        #region MARK: 循环驱动
+        public static void StartLoop()
+        {
+            if (loopRunning)
+            {
+                return;
+            }
+
+            loopRunning = true;
+            ModHelper.StartCoroutine(ModEntry.MOD_ID, DualUpdateLoop());
+        }
+
+        public static void StopLoop()
+        {
+            loopRunning = false;
+            showLabelPhase = false;
+            holdKeyDown = false;
+        }
+
+        private static IEnumerator DualUpdateLoop()
+        {
+            float elapsed = 0f;
+            while (loopRunning)
+            {
+                if (BadgeConfig.UseBothPurity)
+                {
+                    DualDisplayMode mode = BadgeConfig.DualDisplay;
+                    if (mode == DualDisplayMode.Alternate)
+                    {
+                        elapsed += Time.unscaledDeltaTime;
+                        if (elapsed >= AlternateIntervalSec)
+                        {
+                            elapsed = 0f;
+                            showLabelPhase = !showLabelPhase;
+                            RefreshDualOnly();
+                        }
+                    }
+                    else if (mode == DualDisplayMode.HoldKey)
+                    {
+                        elapsed = 0f;
+                        bool pressed = IsHoldKeyPressed();
+                        if (pressed != holdKeyDown)
+                        {
+                            holdKeyDown = pressed;
+                            RefreshDualOnly();
+                        }
+                    }
+                    else
+                    {
+                        elapsed = 0f;
+                    }
+                }
+                else
+                {
+                    elapsed = 0f;
+                }
+
+                yield return null;
+            }
+        }
+
+        private static bool IsHoldKeyPressed()
+        {
+            switch (BadgeConfig.HoldKey)
+            {
+                case HoldSwapKey.Shift:
+                    return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+                case HoldSwapKey.Ctrl:
+                    return Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+                case HoldSwapKey.Tab:
+                    return Input.GetKey(KeyCode.Tab);
+                case HoldSwapKey.Space:
+                    return Input.GetKey(KeyCode.Space);
+                default:
+                    return Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
+            }
+        }
+
+        private static void RefreshDualOnly()
+        {
+            for (int i = Tracked.Count - 1; i >= 0; i--)
+            {
+                if (!Tracked[i].TryGetTarget(out GameItemElement element) || element.IsDestroyed())
+                {
+                    Tracked.RemoveAt(i);
+                    continue;
+                }
+
+                if (NodeTable.TryGetValue(element, out Nodes nodes) && nodes.HasDual)
+                {
+                    Apply(element);
+                }
+            }
+        }
+        #endregion
 
         #region MARK: 应用
         public static void Apply(GameItemElement element)
@@ -91,15 +192,56 @@ namespace ItemBadges
                 || element.background.image == null
                 || !element.background.image.enabled;
 
-            Badge? resolved = hide ? null : BadgeRegistry.Resolve(element);
+            BadgeResult? resolved = hide ? null : BadgeRegistry.Resolve(element);
             if (!resolved.HasValue)
             {
+                nodes.HasDual = false;
                 Hide(nodes);
                 return;
             }
 
-            TreeNodeRender image = EnsureImage(nodes, element.middle);
-            LayoutBadge(image, element, resolved.Value);
+            BadgeResult result = resolved.Value;
+            nodes.HasDual = result.HasDual;
+            TreeNodeRender primaryNode = EnsureImage(ref nodes.Image, element.middle, "ItemBadge");
+
+            if (!result.HasDual)
+            {
+                HideSecondary(nodes);
+                Sprite sprite = BadgeSprite.Create(result.Primary, BadgeConfig.Style);
+                LayoutSprite(primaryNode, element, sprite, BadgeConfig.Corner, false);
+                return;
+            }
+
+            Badge real = result.Primary;
+            Badge label = result.Secondary.Value;
+            DualDisplayMode dualMode = BadgeConfig.DualDisplay;
+
+            if (dualMode == DualDisplayMode.SplitCorners)
+            {
+                BadgeCorner realCorner = BadgeConfig.Corner;
+                BadgeCorner labelCorner = OppositeHorizontal(realCorner);
+                Sprite realSprite = BadgeSprite.Create(real, BadgeConfig.Style);
+                Sprite labelSprite = BadgeSprite.Create(label, BadgeConfig.Style, 1, BadgePalette.LabelBorder);
+                TreeNodeRender secondaryNode = EnsureImage(ref nodes.SecondaryImage, element.middle, "ItemBadgeLabel");
+                LayoutSprite(primaryNode, element, realSprite, realCorner, true);
+                LayoutSprite(secondaryNode, element, labelSprite, labelCorner, true);
+                return;
+            }
+
+            HideSecondary(nodes);
+
+            if (dualMode == DualDisplayMode.Slash)
+            {
+                Sprite slashSprite = BadgeSprite.CreateSlash(label, real, BadgeConfig.Style);
+                LayoutSprite(primaryNode, element, slashSprite, BadgeConfig.Corner, false);
+                return;
+            }
+
+            bool showingLabel = dualMode == DualDisplayMode.HoldKey ? holdKeyDown : showLabelPhase;
+            Sprite chosen = showingLabel
+                ? BadgeSprite.Create(label, BadgeConfig.Style, 1, BadgePalette.LabelBorder)
+                : BadgeSprite.Create(real, BadgeConfig.Style);
+            LayoutSprite(primaryNode, element, chosen, BadgeConfig.Corner, false);
         }
         #endregion
 
@@ -118,52 +260,87 @@ namespace ItemBadges
             return created;
         }
 
-        private static TreeNodeRender EnsureImage(Nodes nodes, TreeNodeRender parent)
+        private static TreeNodeRender EnsureImage(ref TreeNodeRender slot, TreeNodeRender parent, string objectName)
         {
-            if (nodes.Image == null)
+            if (slot == null)
             {
                 TreeNodeRender node = TreeNodeRender.Instantiate().SetParent(parent);
-                node.gameObject.name = "ItemBadge";
+                node.gameObject.name = objectName;
                 node.image.raycastTarget = false;
                 node.image.type = Image.Type.Simple;
                 node.image.preserveAspect = true;
-                nodes.Image = node;
+                slot = node;
             }
-            else if (parent != null && nodes.Image.rectTransform.parent != parent.rectTransform)
+            else if (parent != null && slot.rectTransform.parent != parent.rectTransform)
             {
-                nodes.Image.SetParent(parent);
+                slot.SetParent(parent);
             }
 
-            return nodes.Image;
+            return slot;
         }
         #endregion
 
         #region MARK: 布局
-        private static void LayoutBadge(TreeNodeRender node, GameItemElement element, Badge badge)
+        private static void LayoutSprite(
+            TreeNodeRender node,
+            GameItemElement element,
+            Sprite sprite,
+            BadgeCorner corner,
+            bool splitDual)
         {
             int grid = UISettings.current.gridSize;
             int px = Mathf.Max(1, grid / 16);
-            float scale = IsSingleCell(element.modifiedShape) ? 0.6f : 1f;
-            Sprite sprite = BadgeSprite.Create(badge, BadgeConfig.Style);
+            bool singleCell = IsSingleCell(element.modifiedShape);
+            float scale = singleCell ? (splitDual ? 0.5f : 0.6f) : 1f;
+            float width = sprite.rect.width * px * scale;
+            float height = sprite.rect.height * px * scale;
+
+            // 单格物品上的斜杠合体角标过宽时按格宽钳制，避免溢出。
+            float maxWidth = singleCell ? grid - InsetPx * px * 2f : grid * 2f;
+            if (width > maxWidth && width > 0f)
+            {
+                float ratio = maxWidth / width;
+                width *= ratio;
+                height *= ratio;
+                scale *= ratio;
+            }
+
             RectTransform rect = node.rectTransform;
             rect.localEulerAngles = Vector3.zero;
             rect.localScale = Vector3.one;
             rect.anchorMin = new Vector2(0f, 1f);
             rect.anchorMax = new Vector2(0f, 1f);
             rect.SetAsLastSibling();
-            rect.sizeDelta = new Vector2(
-                sprite.rect.width * px * scale,
-                sprite.rect.height * px * scale);
-            ApplyVisualCorner(rect, element, px, scale);
+            rect.sizeDelta = new Vector2(width, height);
+            ApplyVisualCorner(rect, element, corner, px, scale);
             node.image.sprite = sprite;
             node.image.color = Color.white;
             node.image.enabled = true;
         }
 
-        private static void ApplyVisualCorner(RectTransform rect, GameItemElement element, int px, float scale)
+        private static BadgeCorner OppositeHorizontal(BadgeCorner corner)
+        {
+            switch (corner)
+            {
+                case BadgeCorner.TopLeft:
+                    return BadgeCorner.TopRight;
+                case BadgeCorner.TopRight:
+                    return BadgeCorner.TopLeft;
+                case BadgeCorner.BottomLeft:
+                    return BadgeCorner.BottomRight;
+                default:
+                    return BadgeCorner.BottomLeft;
+            }
+        }
+
+        private static void ApplyVisualCorner(
+            RectTransform rect,
+            GameItemElement element,
+            BadgeCorner corner,
+            int px,
+            float scale)
         {
             int grid = UISettings.current.gridSize;
-            BadgeCorner corner = BadgeConfig.Corner;
             float s = InsetPx * px * scale;
             float cellL = 0f;
             float cellT = 0f;
@@ -314,12 +491,24 @@ namespace ItemBadges
             {
                 nodes.Image.image.enabled = false;
             }
+
+            HideSecondary(nodes);
+        }
+
+        private static void HideSecondary(Nodes nodes)
+        {
+            if (nodes.SecondaryImage != null && nodes.SecondaryImage.image != null)
+            {
+                nodes.SecondaryImage.image.enabled = false;
+            }
         }
         #endregion
 
         private sealed class Nodes
         {
             public TreeNodeRender Image;
+            public TreeNodeRender SecondaryImage;
+            public bool HasDual;
         }
     }
 }

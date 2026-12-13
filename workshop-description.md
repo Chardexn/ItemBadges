@@ -7,16 +7,16 @@
 ## 怎么用
 
 1. 订阅后启动游戏，在「模组」里启用，然后重启一次。
-2. 无需额外道具，进入存档后符合条件的物品会自动显示角标（默认在右下角，默认读标签纯度）。
-3. 需工具检查的物品，工具放在手上、店里、工具箱格子或走私者暗格内都会被识别：
+2. 无需额外道具，进入存档后符合条件的物品会自动显示角标（默认在右下角，默认「标签与真实」模式：标签与实际一致时显示单角标，不同时默认每秒交替显示并用浅/深边框区分；支持切换双角分别显示、框内 `/` 分隔或按住快捷键切换）。
+3. 需工具检查的物品，工具放在手上、店里、工具箱格子或走私者暗格内都会被识别（也可在设置中开启「未持有物品需先扫描」，商人/顾客等未持有物品扫描或检查前仅隐藏真实品质）：
 
 - **葡萄 / 酿酒果实**（需**放大镜**）：显示对酒分的贡献。发霉 -1、欠熟/过熟 +0、正常 +1、小颗 +2。兼容《酿酒拓展》果实、巨大果与果浆（果浆随此开关；按档位取四颗均分，按评分显示总分）
 - **酵母**（不需工具）：默认酿酒值一律 +1，颜色区分普通 / 超级 / 可循环（紫）/ 非法（红）；可切换为发酵天数。兼容《酿酒拓展》反应器酵母
-- **水**（仅含水容器）：默认按水品质（基础水 +0，纯水 +2，沟渠 -3）；可切换按酿酒值 W（纯水与优质 +1，沟渠 -3）。标签纯度不需工具；切到真实纯度需 AquaScan 或未用试纸
+- **水**（仅含水容器）：默认按水品质（基础水 +0，纯水 +2，沟渠 -3）；可切换按酿酒值 W（纯水与优质 +1，沟渠 -3）。标签纯度不需工具；真实纯度需 AquaScan、未用试纸或成分光谱仪
 - **酒**（不需工具）：覆盖酿造中与成品酒（含《酿酒拓展》配方酒）。默认按档位，自酿（2 分）为 +0、琼浆（6 分）为 +3，更高分同色并继续加数字；也可改按评分原值。假酒显示紫色 x
 - **枪械**（不需工具）：只标枪械与电击枪，冷兵器不标。差 -2 / 一般 -1 / 良好 +0 / 极佳 +1 / 新品 +2。成色跟「纯度显示」
 - **金属锭**（不需工具）：以平均（Fair）为 +0。极低 -2 / 低 -1 / 平均 +0 / 高 +1 / 极高 +2 / 完美 +3。跟「纯度显示」读标签或真实纯度
-- **化学品**：以街头标准为 +0。淀粉 -3 / 垃圾 -2 / 掺假 -1 / 街头 +0 / 近制药 +1 / 制药 +2 / 实验室 +3。标签纯度不需工具；切到真实纯度需成分光谱仪
+- **化学品**：以街头标准为 +0。淀粉 -3 / 垃圾 -2 / 掺假 -1 / 街头 +0 / 近制药 +1 / 制药 +2 / 实验室 +3。标签纯度不需工具；真实纯度需成分光谱仪
 
 默认配色为「黑红灰白黄蓝绿」，7 色正中（白）为 +0。
 
@@ -24,10 +24,12 @@
 
 主菜单 → 模组 → 齿轮（选项全文见 README）：
 
-- 外观：默认数字、黑红灰白黄蓝绿、右下
+- 外观：默认数字、黑红灰白黄蓝绿、右下；纯度显示默认「标签与真实」
+- 差异展示：默认交替显示（可选双角分别显示 / 框内 `/` 分隔 / 按住按键切换，按键默认 Alt）
+- 未持有物品需先扫描：默认关
 - 品质对照：默认关
 - 各类显示：默认开
-- 酵母数值：默认酿酒值；水质：按水品质；酒：按档位；纯度：标签纯度
+- 酵母数值：默认酿酒值；水质：按水品质；酒：按档位
 
 ## 卸载
 
@@ -35,7 +37,7 @@
 
 ## 反馈
 
-遇到报错、显示错位或有改进建议，请附带游戏版本、模组版本（当前 v1.11）、你的操作、截图以及一段 `Player.log`：
+遇到报错、显示错位或有改进建议，请附带游戏版本、模组版本（当前 v1.12）、你的操作、截图以及一段 `Player.log`：
 
 - 创意工坊评论（本页）
 - GitHub Issues：[Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges/issues)
@@ -43,6 +45,12 @@
 源码：[Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges)
 
 ## 更新历史
+
+**v1.12**
+- 修复系统语言与游戏内语言不同时（如日区系统选中文），水质分析仪与成分光谱仪的成分列表显示为系统语言的问题（改在进存档后再应用涉液补丁，避免切语言前触发 `Liquid` 静态初始化）
+- 仅持有成分光谱仪（无 AquaScan）时也可显示水的真实品质
+- 新增「未持有物品需先扫描」选项：商人/顾客等尚未持有的物品在扫描或检查前隐藏真实品质（标签纯度、酵母、酒照常显示），扫描或买下后自动显示
+- 纯度显示新增「标签与真实」并设为默认：标签与实际不同时支持交替显示、双角分别显示、框内 `/` 分隔、按住自定义按键切换（默认 Alt），并以浅/深边框区分标签与真实
 
 **v1.11**
 - 修复中文环境下导致上层囤水者等买家不识别纯水、优质水的问题（改从水瓶精灵、净水操作与标签 UI 入口刷新角标，不再于加载早期触碰 `WaterFeatureHelper` 静态初始化）
@@ -73,11 +81,11 @@ Game versions: 1.0.0
 ## How to use
 
 1. Subscribe, enable the mod, then restart the game.
-2. Badges appear automatically once in a save (default bottom right, label purity). Tools held in hand, in storage, in toolbox slots, or in the smuggler bay all count:
+2. Badges appear automatically once in a save (default bottom right, Label & real mode: shows a single badge when label matches real, or alternates with light/dark borders when they differ; also supports split corners, slash `label/real`, or hold-key swap). Tools held in hand, in storage, in toolbox slots, or in the smuggler bay all count:
 
 - **Berries & Brewing Expansion fruit / pulp** (requires **magnifier**): wine-score contribution (-1 mold, +0 under/overripe, +1 normal, +2 small; pulp averages 4 berries in Grade mode or shows sum in Score mode)
 - **Yeast** (no tool): +1 wine score by default with colors for normal / super / reusable (purple) / illegal (red), or switch to ferment days
-- **Water** (filled containers): water grade (+0 base, +2 pure, -3 gutterflow) or brewing W. Label needs no tool; real needs AquaScan or an unused test strip
+- **Water** (filled containers): water grade (+0 base, +2 pure, -3 gutterflow) or brewing W. Label needs no tool; real needs AquaScan, an unused test strip, or the composition spectrometer
 - **Wine** (no tool): fermenting and finished (incl. Brewing Expansion recipe wines). Grade mode sets homemade (2) = +0 and vintage (6) = +3; counterfeit is purple x
 - **Guns** (no tool): firearms and stun guns only (melee excluded). Poor -2 / fair -1 / good +0 / excellent +1 / new +2, following Purity display
 - **Ingots** (no tool): fair = +0, very low -2 to perfect +3, following Purity display
@@ -87,10 +95,12 @@ Game versions: 1.0.0
 
 Mod menu gear (full options in README):
 
-- Appearance: default Numbers, 7-color black-red-gray-white-yellow-blue-green, bottom right
+- Appearance: default Numbers, 7-color black-red-gray-white-yellow-blue-green, bottom right; Purity display defaults to Label & real
+- Mismatch display: default Alternate (or Split corners / Slash `label/real` / Hold key to swap, default Alt)
+- Require scan for unowned items: default off
 - Quality legend: default off
 - Category badges: default on
-- Yeast: wine score; Water: by grade; Wine: by grade; Purity: label
+- Yeast: wine score; Water: by grade; Wine: by grade
 
 ## Uninstall
 
@@ -98,11 +108,13 @@ Disable and restart. Display-only; saves and items stay untouched.
 
 ## Feedback
 
-Please include game version, mod version (v1.11), what happened, a screenshot, and `Player.log` in workshop comments or [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues).
+Please include game version, mod version (v1.12), what happened, a screenshot, and `Player.log` in workshop comments or [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues).
 
 Source: [Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges)
 
 ## Changelog
+
+**v1.12** Fixed water/chem scanner ingredient lists staying in the OS locale (e.g. Japanese when playing in Chinese) by deferring liquid-touching Harmony patches until after entering a save; composition spectrometer now counts as a water tester; added "Require scan for unowned items" option; added "Label & real" purity mode (default) with Alternate, Split corners, Slash (`label/real`), and Hold-key swap display options.
 
 **v1.11** Fixed non-English water buyers (e.g. Upper-level Water Stockpiler) failing to recognize Pure / High-Quality water by avoiding early static init of `WaterFeatureHelper` during mod load.
 

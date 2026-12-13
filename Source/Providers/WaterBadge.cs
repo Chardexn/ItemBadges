@@ -12,12 +12,12 @@ namespace ItemBadges
         #region MARK: 注册
         public static void Register()
         {
-            BadgeRegistry.Register(Key, TryGet);
+            BadgeRegistry.Register(Key, TryGetResult);
         }
         #endregion
 
         #region MARK: 映射
-        public static Badge? TryGet(GameItem item)
+        public static BadgeResult? TryGetResult(GameItem item)
         {
             if (!BadgeConfig.WaterEnabled || item == null)
             {
@@ -35,21 +35,30 @@ namespace ItemBadges
                 return null;
             }
 
-            int purity;
-            if (BadgeConfig.UseRealPurity)
+            PurityMode mode = BadgeConfig.PurityDisplay;
+            if (mode == PurityMode.Label)
             {
-                if (!ToolAccess.HasWaterTester())
-                {
-                    return null;
-                }
-
-                purity = WaterHelper.GetWaterPurity(item);
-            }
-            else
-            {
-                purity = LabeledPurity(item);
+                return BadgeResult.Single(FromPurity(LabeledPurity(item)));
             }
 
+            bool canSeeReal = ToolAccess.HasWaterTester() && ScanTracker.CanShowReal(item);
+            if (mode == PurityMode.Real)
+            {
+                return canSeeReal ? BadgeResult.Single(FromPurity(WaterHelper.GetWaterPurity(item))) : (BadgeResult?)null;
+            }
+
+            Badge label = FromPurity(LabeledPurity(item));
+            if (!canSeeReal)
+            {
+                return BadgeResult.Single(label);
+            }
+
+            Badge real = FromPurity(WaterHelper.GetWaterPurity(item));
+            return BadgeResult.Dual(real, label);
+        }
+
+        private static Badge FromPurity(int purity)
+        {
             int index = WaterFeatureHelper.GetPurityArrayIndex(purity);
             return FromIndex(index, BadgeConfig.WaterNumbers);
         }

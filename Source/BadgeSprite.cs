@@ -16,20 +16,21 @@ namespace ItemBadges
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
 
         #region MARK: 单枚
-        public static Sprite Create(Badge badge, BadgeStyle style, int scale = 1)
+        public static Sprite Create(Badge badge, BadgeStyle style, int scale = 1, Color? borderOverride = null)
         {
-            return Create(badge.Glyph(style), badge.Color, scale);
+            return Create(badge.Glyph(style), badge.Color, scale, borderOverride);
         }
 
-        public static Sprite Create(string text, Color fill, int scale = 1)
+        public static Sprite Create(string text, Color fill, int scale = 1, Color? borderOverride = null)
         {
             if (scale < 1)
             {
                 scale = 1;
             }
 
+            Color border = borderOverride ?? BadgePalette.BorderFor(fill);
             bool empty = string.IsNullOrEmpty(text);
-            string key = scale + ":" + Color32ToHex(fill) + ":" + (empty ? "_" : text);
+            string key = scale + ":" + Color32ToHex(fill) + ":" + Color32ToHex(border) + ":" + (empty ? "_" : text);
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null)
             {
                 return cached;
@@ -49,13 +50,104 @@ namespace ItemBadges
             };
 
             Color ink = BadgePalette.InkFor(fill);
-            Color border = BadgePalette.BorderFor(fill);
             string glyphs = empty ? "" : text;
             for (int y = 0; y < srcH; y++)
             {
                 for (int x = 0; x < srcW; x++)
                 {
                     Color pixel = Sample(glyphs, glyphW, x, y, fill, ink, border);
+                    Blit(texture, x, y, scale, pixel);
+                }
+            }
+
+            texture.Apply(false);
+            Sprite sprite = Sprite.Create(
+                texture,
+                new Rect(0f, 0f, dstW, dstH),
+                new Vector2(0.5f, 0.5f),
+                100f);
+            sprite.hideFlags = HideFlags.DontSave;
+            Cache[key] = sprite;
+            return sprite;
+        }
+
+        public static Sprite CreateSlash(Badge label, Badge real, BadgeStyle style, int scale = 1)
+        {
+            if (scale < 1)
+            {
+                scale = 1;
+            }
+
+            string leftText = label.Glyph(style);
+            string rightText = real.Glyph(style);
+            bool leftEmpty = string.IsNullOrEmpty(leftText);
+            bool rightEmpty = string.IsNullOrEmpty(rightText);
+
+            string key = "slash:" + scale + ":"
+                + Color32ToHex(label.Color) + ":" + (leftEmpty ? "_" : leftText) + "/"
+                + Color32ToHex(real.Color) + ":" + (rightEmpty ? "_" : rightText);
+            if (Cache.TryGetValue(key, out Sprite cached) && cached != null)
+            {
+                return cached;
+            }
+
+            int leftGlyphW = leftEmpty ? 3 : PixelFont.Measure(leftText);
+            int rightGlyphW = rightEmpty ? 3 : PixelFont.Measure(rightText);
+            int slashW = PixelFont.WidthOf('/');
+
+            // 布局：Border | Pad | left | Pad | / | Pad | right | Pad | Border
+            int leftSectionW = Pad + leftGlyphW + Pad;
+            int midSectionW = slashW;
+            int rightSectionW = Pad + rightGlyphW + Pad;
+            int srcW = Border * 2 + leftSectionW + midSectionW + rightSectionW;
+            int srcH = Border * 2 + Pad * 2 + PixelFont.Height;
+            int dstW = srcW * scale;
+            int dstH = srcH * scale;
+
+            Texture2D texture = new Texture2D(dstW, dstH, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.DontSave
+            };
+
+            Color border = BadgePalette.InkDark;
+            Color leftInk = BadgePalette.InkFor(label.Color);
+            Color rightInk = BadgePalette.InkFor(real.Color);
+            Color midBg = BadgePalette.SlashDividerBg;
+            Color midInk = BadgePalette.InkLight;
+
+            int leftStartX = Border;
+            int midStartX = leftStartX + leftSectionW;
+            int rightStartX = midStartX + midSectionW;
+
+            for (int y = 0; y < srcH; y++)
+            {
+                int gyTop = (Border + Pad + PixelFont.Height - 1) - y;
+                for (int x = 0; x < srcW; x++)
+                {
+                    Color pixel;
+                    if (x < Border || y < Border || x >= srcW - Border || y >= srcH - Border)
+                    {
+                        pixel = border;
+                    }
+                    else if (x < midStartX)
+                    {
+                        int gx = x - (leftStartX + Pad);
+                        pixel = SampleText(leftEmpty ? "" : leftText, leftGlyphW, gx, gyTop, label.Color, leftInk);
+                    }
+                    else if (x < rightStartX)
+                    {
+                        int gx = x - midStartX;
+                        bool onSlash = gyTop >= 0 && gyTop < PixelFont.Height && PixelFont.Pixel('/', gx, gyTop);
+                        pixel = onSlash ? midInk : midBg;
+                    }
+                    else
+                    {
+                        int gx = x - (rightStartX + Pad);
+                        pixel = SampleText(rightEmpty ? "" : rightText, rightGlyphW, gx, gyTop, real.Color, rightInk);
+                    }
+
                     Blit(texture, x, y, scale, pixel);
                 }
             }
@@ -161,7 +253,12 @@ namespace ItemBadges
 
             int gx = x - Border - Pad;
             int gyTop = (Border + Pad + PixelFont.Height - 1) - y;
-            if (gx < 0 || gx >= glyphW || gyTop < 0 || gyTop >= PixelFont.Height)
+            return SampleText(text, glyphW, gx, gyTop, fill, ink);
+        }
+
+        private static Color SampleText(string text, int glyphW, int gx, int gyTop, Color fill, Color ink)
+        {
+            if (string.IsNullOrEmpty(text) || gx < 0 || gx >= glyphW || gyTop < 0 || gyTop >= PixelFont.Height)
             {
                 return fill;
             }

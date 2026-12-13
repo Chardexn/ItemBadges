@@ -27,7 +27,7 @@ namespace ItemBadges
                 return null;
             }
 
-            if (!item.IsTag(ScoreSumTag) || !ToolAccess.HasMagnifier())
+            if (!item.IsTag(ScoreSumTag) || !ToolAccess.HasMagnifier() || !ScanTracker.CanShowReal(item))
             {
                 return null;
             }

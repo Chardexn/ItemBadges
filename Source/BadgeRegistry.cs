@@ -11,7 +11,7 @@ namespace ItemBadges
         private static readonly List<Entry> Entries = new List<Entry>();
 
         #region MARK: 注册
-        public static void Register(string key, Func<GameItem, Badge?> provider)
+        public static void Register(string key, Func<GameItem, BadgeResult?> provider)
         {
             if (string.IsNullOrEmpty(key) || provider == null)
             {
@@ -30,6 +30,20 @@ namespace ItemBadges
             Entries.Add(new Entry(key, provider));
         }
 
+        public static void Register(string key, Func<GameItem, Badge?> provider)
+        {
+            if (provider == null)
+            {
+                return;
+            }
+
+            Register(key, item =>
+            {
+                Badge? badge = provider(item);
+                return badge.HasValue ? BadgeResult.Single(badge.Value) : (BadgeResult?)null;
+            });
+        }
+
         public static void Clear()
         {
             Entries.Clear();
@@ -37,7 +51,7 @@ namespace ItemBadges
         #endregion
 
         #region MARK: 查询
-        public static Badge? Resolve(GameItem item)
+        public static BadgeResult? Resolve(GameItem item)
         {
             if (item == null)
             {
@@ -46,7 +60,7 @@ namespace ItemBadges
 
             for (int i = 0; i < Entries.Count; i++)
             {
-                Badge? badge = Entries[i].Provider(item);
+                BadgeResult? badge = Entries[i].Provider(item);
                 if (badge.HasValue)
                 {
                     return badge;
@@ -60,9 +74,9 @@ namespace ItemBadges
         private readonly struct Entry
         {
             public readonly string Key;
-            public readonly Func<GameItem, Badge?> Provider;
+            public readonly Func<GameItem, BadgeResult?> Provider;
 
-            public Entry(string key, Func<GameItem, Badge?> provider)
+            public Entry(string key, Func<GameItem, BadgeResult?> provider)
             {
                 Key = key;
                 Provider = provider;

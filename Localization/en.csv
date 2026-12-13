@@ -31,9 +31,25 @@ cfg_water_number_tip,Quality: grades relative to base water (pure +2). Wine scor
 opt_water_quality,By water grade
 opt_water_wine,By wine score
 cfg_purity_mode,Purity display
-cfg_purity_mode_tip,Label: the sticker grade, no analyser. Real: actual grade. Water needs a tester; chemicals need the composition spectrometer. Ingots and gun condition also follow this setting.
+cfg_purity_mode_tip,Label: sticker grade only, no analyser needed. Real: actual grade only (water needs AquaScan, an unused test strip, or the composition spectrometer; chemicals need the composition spectrometer). Label & real (default): shows a single badge when they match, or uses the mismatch display mode when they differ; falls back to label if you lack the tool or haven't scanned yet.
 opt_purity_label,Label purity
 opt_purity_real,Real purity
+opt_purity_both,Label & real
+cfg_dual_display,Mismatch display
+cfg_dual_display_tip,Used when Purity display is Label & real and label differs from real. Label badges use a light border and real badges use a dark border. Split corners: label and real on opposite corners of the same row. Slash: single badge with label/real. Hold key: shows real normally and label while held.
+opt_dual_alternate,Alternate
+opt_dual_split,Split corners
+opt_dual_slash,Slash (label/real)
+opt_dual_hold_key,Hold key to swap
+cfg_hold_key,Swap key
+cfg_hold_key_tip,Key held to temporarily show label purity when Mismatch display is set to Hold key to swap.
+opt_key_alt,Alt
+opt_key_shift,Shift
+opt_key_ctrl,Ctrl
+opt_key_tab,Tab
+opt_key_space,Space
+cfg_require_scan_unowned,Require scan for unowned items
+cfg_require_scan_unowned_tip,When on, unowned items (e.g. merchant goods or customer offers) hide their real quality until scanned or inspected with the matching tool. Label purity, yeast, and wine still show; buying the item reveals it automatically.
 cfg_wine_number,Wine numbers
 cfg_wine_number_tip,Grade: homemade (score 2) is 0, vintage (6) is +3; higher scores keep the top color and keep counting. Score: show the raw wine points.
 opt_wine_grade,By grade
@@ -48,7 +64,7 @@ cfg_legend_scale_tip,Middle of the 7 colors is 0. Default black −3→red −2�
 cfg_legend_berry,Berries
 cfg_legend_berry_tip,Requires a magnifier. Mold -1 / under- or overripe 0 / normal +1 / small +2. The number is the wine-score contribution. Brewing Expansion fruit, giant fruit, and pulp use this too.
 cfg_legend_water,Water
-cfg_legend_water_tip,Label needs no tool; real needs a water tester (AquaScan or an unused test strip). Worst to best: gutterflow / rust / ghost / base / high quality / pure. Digits follow Water numbers.
+cfg_legend_water_tip,Label needs no tool; real needs a water tester (AquaScan, an unused test strip, or the composition spectrometer). Worst to best: gutterflow / rust / ghost / base / high quality / pure. Digits follow Water numbers.
 cfg_legend_wine,Wine
 cfg_legend_wine_tip,Grade: homemade (score 2) is 0, vintage (6) is +3; higher scores keep the top color and keep counting. Score shows the raw point total. Counterfeit is purple x.
 cfg_legend_yeast,Yeast
@@ -64,7 +80,7 @@ cfg_berry_tip,Requires a magnifier. Mold -1, under/overripe 0, normal +1, small 
 cfg_yeast,Show yeast type
 cfg_yeast_tip,Every yeast adds +1 wine score; color marks normal / super / reusable (purple) / illegal (red). Can show ferment days instead. No tool required.
 cfg_water,Show water purity
-cfg_water_tip,Label needs no tool; real needs a water tester. Base water is 0. Switch Water numbers between grade and brewing W.
+cfg_water_tip,Label needs no tool; real needs a water tester (AquaScan, unused test strip, or composition spectrometer). Base water is 0. Switch Water numbers between grade and brewing W.
 cfg_wine,Show wine quality
 cfg_wine_tip,Fermenting and finished wine. Homebrew is 0, vintage is +3. No tool required. Counterfeit is purple. Compatible with Brewing Expansion recipe wines.
 cfg_gun,Show gun condition

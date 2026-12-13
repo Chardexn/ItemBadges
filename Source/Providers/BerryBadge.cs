@@ -29,7 +29,7 @@ namespace ItemBadges
                 return null;
             }
 
-            if (!ToolAccess.HasMagnifier())
+            if (!ToolAccess.HasMagnifier() || !ScanTracker.CanShowReal(item))
             {
                 return null;
             }

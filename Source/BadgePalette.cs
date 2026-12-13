@@ -19,6 +19,8 @@ namespace ItemBadges
         public static readonly Color Gold = new Color32(232, 180, 48, 255);
         public static readonly Color InkDark = new Color32(24, 20, 28, 255);
         public static readonly Color InkLight = new Color32(236, 232, 220, 255);
+        public static readonly Color LabelBorder = new Color32(236, 232, 220, 255);
+        public static readonly Color SlashDividerBg = new Color32(42, 40, 48, 255);
 
         public static ColorScheme? PreviewOverride;
 

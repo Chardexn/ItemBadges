@@ -13,12 +13,12 @@ namespace ItemBadges
         #region MARK: 注册
         public static void Register()
         {
-            BadgeRegistry.Register(Key, TryGet);
+            BadgeRegistry.Register(Key, TryGetResult);
         }
         #endregion
 
         #region MARK: 映射
-        public static Badge? TryGet(GameItem item)
+        public static BadgeResult? TryGetResult(GameItem item)
         {
             if (!BadgeConfig.GunEnabled || item == null || !GunHelper.IsSelfDefenceGun(item))
             {
@@ -31,12 +31,37 @@ namespace ItemBadges
                 return null;
             }
 
-            ItemCondition condition = BadgeConfig.UseRealPurity ? feature.realCondition : feature.fakeCondition;
-            if (condition == null)
+            Badge? label = BadgeFromCondition(feature.fakeCondition ?? feature.realCondition);
+            Badge? real = BadgeFromCondition(feature.realCondition);
+
+            PurityMode mode = BadgeConfig.PurityDisplay;
+            if (mode == PurityMode.Label)
             {
-                condition = feature.realCondition;
+                return label.HasValue ? BadgeResult.Single(label.Value) : (BadgeResult?)null;
             }
 
+            bool canSeeReal = ScanTracker.CanShowReal(item);
+            if (mode == PurityMode.Real)
+            {
+                return canSeeReal && real.HasValue ? BadgeResult.Single(real.Value) : (BadgeResult?)null;
+            }
+
+            if (!canSeeReal)
+            {
+                return label.HasValue ? BadgeResult.Single(label.Value) : (BadgeResult?)null;
+            }
+
+            if (real.HasValue && label.HasValue)
+            {
+                return BadgeResult.Dual(real.Value, label.Value);
+            }
+
+            Badge? fallback = real ?? label;
+            return fallback.HasValue ? BadgeResult.Single(fallback.Value) : (BadgeResult?)null;
+        }
+
+        private static Badge? BadgeFromCondition(ItemCondition condition)
+        {
             if (condition == null)
             {
                 return null;

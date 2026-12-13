@@ -421,7 +421,31 @@ namespace ItemBadges
                 return new[]
                 {
                     ModEntry.L("opt_purity_label"),
-                    ModEntry.L("opt_purity_real")
+                    ModEntry.L("opt_purity_real"),
+                    ModEntry.L("opt_purity_both")
+                };
+            }
+
+            if (entry.Key == "dual_display_mode")
+            {
+                return new[]
+                {
+                    ModEntry.L("opt_dual_alternate"),
+                    ModEntry.L("opt_dual_split"),
+                    ModEntry.L("opt_dual_slash"),
+                    ModEntry.L("opt_dual_hold_key")
+                };
+            }
+
+            if (entry.Key == "hold_swap_key")
+            {
+                return new[]
+                {
+                    ModEntry.L("opt_key_alt"),
+                    ModEntry.L("opt_key_shift"),
+                    ModEntry.L("opt_key_ctrl"),
+                    ModEntry.L("opt_key_tab"),
+                    ModEntry.L("opt_key_space")
                 };
             }
 

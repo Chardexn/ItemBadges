@@ -31,9 +31,25 @@ cfg_water_number_tip,水品质：相对基础水的档位（纯水 +2）。酿�
 opt_water_quality,按水品质
 opt_water_wine,按酿酒值
 cfg_purity_mode,纯度显示
-cfg_purity_mode_tip,标签纯度：看贴纸上的档，不需要分析仪。真实纯度：看实际档。水要水质检测仪，化学品要成分光谱仪；金属锭和枪械成色也读这项。
+cfg_purity_mode_tip,标签纯度：只看贴纸上的档，不需分析仪。真实纯度：只看实际档（水需 AquaScan/未用试纸/成分光谱仪，化学品需成分光谱仪）。标签与真实（默认）：两者一致时显示单角标，不同时按「差异展示方式」同时呈现；未持有检测仪或未扫描时自动退化为标签纯度。
 opt_purity_label,标签纯度
 opt_purity_real,真实纯度
+opt_purity_both,标签与真实
+cfg_dual_display,差异展示方式
+cfg_dual_display_tip,仅在「纯度显示」为「标签与真实」且标签与实际不同时生效。标签角标用浅色边框区分，真实角标用深色边框。双角分显：同排左右两角分别显示标签与真实。框内 / 分隔：单框左标签/右真实。按住按键切换：平时显示真实，按住设定键切换为标签。
+opt_dual_alternate,交替显示
+opt_dual_split,双角分别显示
+opt_dual_slash,框内 / 分隔
+opt_dual_hold_key,按住按键切换
+cfg_hold_key,切换按键
+cfg_hold_key_tip,当「差异展示方式」选「按住按键切换」时，按住此键将真实品质临时切换为标签品质。
+opt_key_alt,Alt
+opt_key_shift,Shift
+opt_key_ctrl,Ctrl
+opt_key_tab,Tab
+opt_key_space,Space
+cfg_require_scan_unowned,未持有物品需先扫描
+cfg_require_scan_unowned_tip,开启后，商人出售或顾客待售等尚未持有的物品，在用对应工具扫描/放大镜检查前不显示真实品质（标签纯度、酵母、酒照常显示）；买下后自动显示。
 cfg_wine_number,酒品质数值
 cfg_wine_number_tip,档位：自酿（2 分）为 0，琼浆（6 分）+3；更高分同色、数字继续加。评分：显示酒分原值。
 opt_wine_grade,按档位
@@ -48,7 +64,7 @@ cfg_legend_scale_tip,七色正中为 0。默认黑−3→红−2→深灰−1→
 cfg_legend_berry,葡萄
 cfg_legend_berry_tip,需要放大镜。发霉 -1 / 欠熟·过熟 0 / 正常 +1 / 小颗 +2。数字是对酒分的实际贡献。酿酒拓展果实、巨大果和原浆也走这项。
 cfg_legend_water,水
-cfg_legend_water_tip,标签档不需工具；真实档需要水质检测仪（AquaScan 或未用试纸）。由差到好：沟渠 / 铁锈 / 幽灵 / 基础 / 优质 / 纯水。数值随「水质数值」切换。
+cfg_legend_water_tip,标签档不需工具；真实档需要水质检测仪（AquaScan、未用试纸或成分光谱仪）。由差到好：沟渠 / 铁锈 / 幽灵 / 基础 / 优质 / 纯水。数值随「水质数值」切换。
 cfg_legend_wine,酒
 cfg_legend_wine_tip,档位：自酿（2 分）为 0，琼浆（6 分）+3；更高分同色数字继续加。评分显示酒分累加和。假酒为紫 x。
 cfg_legend_yeast,酵母
@@ -64,7 +80,7 @@ cfg_berry_tip,需要放大镜。发霉 -1，欠熟/过熟 0，正常 +1，小颗
 cfg_yeast,显示酵母种类
 cfg_yeast_tip,任意酵母酿酒值都是 +1；颜色区分普通 / 超级 / 可循环（紫）/ 非法（红）。可改显示发酵天数。不需要工具。
 cfg_water,显示水纯净度
-cfg_water_tip,标签档不需工具，真实档需要水质检测仪。基础水为 0。可用「水质数值」在品质档和酿酒值 W 之间切换。
+cfg_water_tip,标签档不需工具，真实档需要水质检测仪（AquaScan / 未用试纸 / 成分光谱仪）。基础水为 0。可用「水质数值」在品质档和酿酒值 W 之间切换。
 cfg_wine,显示酒品质
 cfg_wine_tip,酿造中与成品酒。自酿为 0，琼浆 +3。不需要工具。假酒为紫色。兼容酿酒拓展配方酒。
 cfg_gun,显示枪械成色

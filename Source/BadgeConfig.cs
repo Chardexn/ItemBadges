@@ -36,7 +36,25 @@ namespace ItemBadges
     internal enum PurityMode
     {
         Label = 0,
-        Real = 1
+        Real = 1,
+        Both = 2
+    }
+
+    internal enum DualDisplayMode
+    {
+        Alternate = 0,
+        SplitCorners = 1,
+        Slash = 2,
+        HoldKey = 3
+    }
+
+    internal enum HoldSwapKey
+    {
+        Alt = 0,
+        Shift = 1,
+        Ctrl = 2,
+        Tab = 3,
+        Space = 4
     }
 
     internal enum ColorScheme
@@ -59,6 +77,9 @@ namespace ItemBadges
         public static ConfigEntry<WineNumberMode> WineNumberEntry { get; private set; }
         public static ConfigEntry<YeastNumberMode> YeastNumberEntry { get; private set; }
         public static ConfigEntry<PurityMode> PurityModeEntry { get; private set; }
+        public static ConfigEntry<DualDisplayMode> DualDisplayEntry { get; private set; }
+        public static ConfigEntry<HoldSwapKey> HoldKeyEntry { get; private set; }
+        public static ConfigEntry<bool> RequireScanUnownedEntry { get; private set; }
         public static ConfigEntry<bool> BerryEnabledEntry { get; private set; }
         public static ConfigEntry<bool> YeastEnabledEntry { get; private set; }
         public static ConfigEntry<bool> WaterEnabledEntry { get; private set; }
@@ -80,8 +101,15 @@ namespace ItemBadges
         public static YeastNumberMode YeastNumbers =>
             YeastNumberEntry != null ? YeastNumberEntry.Value : YeastNumberMode.WineScore;
         public static PurityMode PurityDisplay =>
-            PurityModeEntry != null ? PurityModeEntry.Value : PurityMode.Label;
+            PurityModeEntry != null ? PurityModeEntry.Value : PurityMode.Both;
+        public static DualDisplayMode DualDisplay =>
+            DualDisplayEntry != null ? DualDisplayEntry.Value : DualDisplayMode.Alternate;
+        public static HoldSwapKey HoldKey =>
+            HoldKeyEntry != null ? HoldKeyEntry.Value : HoldSwapKey.Alt;
+        public static bool RequireScanUnowned =>
+            RequireScanUnownedEntry != null && RequireScanUnownedEntry.Value;
         public static bool UseRealPurity => PurityDisplay == PurityMode.Real;
+        public static bool UseBothPurity => PurityDisplay == PurityMode.Both;
         public static bool BerryEnabled => BerryEnabledEntry == null || BerryEnabledEntry.Value;
         public static bool YeastEnabled => YeastEnabledEntry == null || YeastEnabledEntry.Value;
         public static bool WaterEnabled => WaterEnabledEntry == null || WaterEnabledEntry.Value;
@@ -160,10 +188,31 @@ namespace ItemBadges
 
             PurityModeEntry = Bind(cfg.DefineEnum(
                 "purity_mode",
-                PurityMode.Label,
-                "water",
+                PurityMode.Both,
+                "appearance",
                 () => ModEntry.L("cfg_purity_mode"),
                 () => ModEntry.L("cfg_purity_mode_tip")));
+
+            DualDisplayEntry = Bind(cfg.DefineEnum(
+                "dual_display_mode",
+                DualDisplayMode.Alternate,
+                "appearance",
+                () => ModEntry.L("cfg_dual_display"),
+                () => ModEntry.L("cfg_dual_display_tip")));
+
+            HoldKeyEntry = Bind(cfg.DefineEnum(
+                "hold_swap_key",
+                HoldSwapKey.Alt,
+                "appearance",
+                () => ModEntry.L("cfg_hold_key"),
+                () => ModEntry.L("cfg_hold_key_tip")));
+
+            RequireScanUnownedEntry = Bind(cfg.Define(
+                "require_scan_unowned",
+                false,
+                "appearance",
+                () => ModEntry.L("cfg_require_scan_unowned"),
+                () => ModEntry.L("cfg_require_scan_unowned_tip")));
 
             WineEnabledEntry = Bind(cfg.Define(
                 "wine_enabled",
