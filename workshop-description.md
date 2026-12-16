@@ -7,7 +7,7 @@
 ## 怎么用
 
 1. 订阅后启动游戏，在「模组」里启用，然后重启一次。
-2. 无需额外道具，进入存档后符合条件的物品会自动显示角标（默认在右下角，默认「标签与真实」模式：标签与实际一致时显示单角标，不同时默认每秒交替显示并用浅/深边框区分；支持切换双角分别显示、框内 `/` 分隔或按住快捷键切换）。
+2. 无需额外道具，进入存档后符合条件的物品会自动显示角标（默认在右下角，默认「标签与真实」模式：标签与实际一致时显示单角标，不同时默认双角分别显示并用浅/深边框区分；支持切换交替显示、框内 / 分隔或按住快捷键切换）。
 3. 需工具检查的物品，工具放在手上、店里、工具箱格子或走私者暗格内都会被识别（也可在设置中开启「未持有物品需先扫描」，商人/顾客等未持有物品扫描或检查前仅隐藏真实品质）：
 
 - **葡萄 / 酿酒果实**（需**放大镜**）：显示对酒分的贡献。发霉 -1、欠熟/过熟 +0、正常 +1、小颗 +2。兼容《酿酒拓展》果实、巨大果与果浆（果浆随此开关；按档位取四颗均分，按评分显示总分）
@@ -26,7 +26,7 @@
 主菜单 → 模组 → 齿轮（选项全文见 README）：
 
 - 外观：默认数字、黑红灰白黄蓝绿、右下；纯度显示默认「标签与真实」
-- 差异展示：默认交替显示（可选双角分别显示 / 框内 `/` 分隔 / 按住按键切换，按键默认 Alt）
+- 差异展示：默认双角分别显示（可选交替显示 / 框内 / 分隔 / 按住按键切换，按键默认 Alt，默认展示真实品质）
 - 未持有物品需先扫描：默认关
 - 品质对照：默认关
 - 各类显示：默认开
@@ -38,7 +38,7 @@
 
 ## 反馈
 
-遇到报错、显示错位或有改进建议，请附带游戏版本、模组版本（当前 v1.13）、你的操作、截图以及一段 `Player.log`：
+遇到报错、显示错位或有改进建议，请附带游戏版本、模组版本（当前 v1.14）、你的操作、截图以及一段 `Player.log`：
 
 - 创意工坊评论（本页）
 - GitHub Issues：[Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges/issues)
@@ -47,19 +47,24 @@
 
 ## 更新历史
 
+**v1.14**
+- 差异展示默认改为双角分别显示
+- 「按住按键切换」可设置平时显示真实还是标签
+- 设置页感叹号提示加宽并支持换行
+
 **v1.13**
 - 新增压块物品数量角标：废料压块机、零件收纳盒、电线卷线器产出的六种压块物品显示已装数量（1–20），颜色按数量分 7 档；可在设置中单独关闭
 - 修复水经水桶倒入、再放入净水器净化后双标签退化为仅显示标注标签的问题（扫描状态会跨倒水与水质更新保留；净水完成后刷新的是容器角标）
 - 适配游戏 1.0.1
 
 **v1.12**
-- 修复系统语言与游戏内语言不同时（如日区系统选中文），水质分析仪与成分光谱仪的成分列表显示为系统语言的问题（改在进存档后再应用涉液补丁，避免切语言前触发 `Liquid` 静态初始化）
+- 修复系统语言与游戏内语言不同时（如日区系统选中文），水质分析仪与成分光谱仪的成分列表显示为系统语言的问题（改在进存档后再应用涉液补丁，避免切语言前触发 Liquid 静态初始化）
 - 仅持有成分光谱仪（无 AquaScan）时也可显示水的真实品质
 - 新增「未持有物品需先扫描」选项：商人/顾客等尚未持有的物品在扫描或检查前隐藏真实品质（标签纯度、酵母、酒照常显示），扫描或买下后自动显示
-- 纯度显示新增「标签与真实」并设为默认：标签与实际不同时支持交替显示、双角分别显示、框内 `/` 分隔、按住自定义按键切换（默认 Alt），并以浅/深边框区分标签与真实
+- 纯度显示新增「标签与真实」并设为默认：标签与实际不同时支持交替显示、双角分别显示、框内 / 分隔、按住自定义按键切换（默认 Alt），并以浅/深边框区分标签与真实
 
 **v1.11**
-- 修复中文环境下导致上层囤水者等买家不识别纯水、优质水的问题（改从水瓶精灵、净水操作与标签 UI 入口刷新角标，不再于加载早期触碰 `WaterFeatureHelper` 静态初始化）
+- 修复中文环境下导致上层囤水者等买家不识别纯水、优质水的问题（改从水瓶精灵、净水操作与标签 UI 入口刷新角标，不再于加载早期触碰 WaterFeatureHelper 静态初始化）
 
 **v1.10**
 - 读档后葡萄等需工具的角标会自动出现，不必再挪动物品栏
@@ -87,7 +92,7 @@ Game versions: 1.0.0 / 1.0.1
 ## How to use
 
 1. Subscribe, enable the mod, then restart the game.
-2. Badges appear automatically once in a save (default bottom right, Label & real mode: shows a single badge when label matches real, or alternates with light/dark borders when they differ; also supports split corners, slash `label/real`, or hold-key swap). Tools held in hand, in storage, in toolbox slots, or in the smuggler bay all count:
+2. Badges appear automatically once in a save (default bottom right, Label & real mode: shows a single badge when label matches real, or split corners with light/dark borders when they differ; also supports alternate, slash label/real, or hold-key swap). Tools held in hand, in storage, in toolbox slots, or in the smuggler bay all count:
 
 - **Berries & Brewing Expansion fruit / pulp** (requires **magnifier**): wine-score contribution (-1 mold, +0 under/overripe, +1 normal, +2 small; pulp averages 4 berries in Grade mode or shows sum in Score mode)
 - **Yeast** (no tool): +1 wine score by default with colors for normal / super / reusable (purple) / illegal (red), or switch to ferment days
@@ -103,7 +108,7 @@ Game versions: 1.0.0 / 1.0.1
 Mod menu gear (full options in README):
 
 - Appearance: default Numbers, 7-color black-red-gray-white-yellow-blue-green, bottom right; Purity display defaults to Label & real
-- Mismatch display: default Alternate (or Split corners / Slash `label/real` / Hold key to swap, default Alt)
+- Mismatch display: default Split corners (or Alternate / Slash label/real / Hold key to swap, default Alt, default view Real)
 - Require scan for unowned items: default off
 - Quality legend: default off
 - Category badges: default on
@@ -115,17 +120,19 @@ Disable and restart. Display-only; saves and items stay untouched.
 
 ## Feedback
 
-Please include game version, mod version (v1.13), what happened, a screenshot, and `Player.log` in workshop comments or [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues).
+Please include game version, mod version (v1.14), what happened, a screenshot, and `Player.log` in workshop comments or [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues).
 
 Source: [Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges)
 
 ## Changelog
 
+**v1.14** Split corners is now the default mismatch display; hold-key swap can choose whether real or label shows while idle; settings info tips are wider and wrap.
+
 **v1.13** Added compacted-item count badges (scrap compactor / parts organizer / wire spooler outputs, counts 1-20 with stepped colors, can be turned off separately); fixed water losing its dual label/real badge after being poured through a jug into a purifier; added game 1.0.1 support.
 
-**v1.12** Fixed water/chem scanner ingredient lists staying in the OS locale (e.g. Japanese when playing in Chinese) by deferring liquid-touching Harmony patches until after entering a save; composition spectrometer now counts as a water tester; added "Require scan for unowned items" option; added "Label & real" purity mode (default) with Alternate, Split corners, Slash (`label/real`), and Hold-key swap display options.
+**v1.12** Fixed water/chem scanner ingredient lists staying in the OS locale (e.g. Japanese when playing in Chinese) by deferring liquid-touching Harmony patches until after entering a save; composition spectrometer now counts as a water tester; added "Require scan for unowned items" option; added "Label & real" purity mode (default) with Alternate, Split corners, Slash (label/real), and Hold-key swap display options.
 
-**v1.11** Fixed non-English water buyers (e.g. Upper-level Water Stockpiler) failing to recognize Pure / High-Quality water by avoiding early static init of `WaterFeatureHelper` during mod load.
+**v1.11** Fixed non-English water buyers (e.g. Upper-level Water Stockpiler) failing to recognize Pure / High-Quality water by avoiding early static init of WaterFeatureHelper during mod load.
 
 **v1.10** Berry badges reappear after loading a save without shuffling inventory; water badges refresh immediately after identify-and-match-label.
 

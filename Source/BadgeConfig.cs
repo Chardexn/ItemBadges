@@ -57,6 +57,12 @@ namespace ItemBadges
         Space = 4
     }
 
+    internal enum HoldDefaultView
+    {
+        Real = 0,
+        Label = 1
+    }
+
     internal enum ColorScheme
     {
         YellowBlueGreen = 0,
@@ -79,6 +85,7 @@ namespace ItemBadges
         public static ConfigEntry<PurityMode> PurityModeEntry { get; private set; }
         public static ConfigEntry<DualDisplayMode> DualDisplayEntry { get; private set; }
         public static ConfigEntry<HoldSwapKey> HoldKeyEntry { get; private set; }
+        public static ConfigEntry<HoldDefaultView> HoldDefaultEntry { get; private set; }
         public static ConfigEntry<bool> RequireScanUnownedEntry { get; private set; }
         public static ConfigEntry<bool> BerryEnabledEntry { get; private set; }
         public static ConfigEntry<bool> YeastEnabledEntry { get; private set; }
@@ -104,9 +111,12 @@ namespace ItemBadges
         public static PurityMode PurityDisplay =>
             PurityModeEntry != null ? PurityModeEntry.Value : PurityMode.Both;
         public static DualDisplayMode DualDisplay =>
-            DualDisplayEntry != null ? DualDisplayEntry.Value : DualDisplayMode.Alternate;
+            DualDisplayEntry != null ? DualDisplayEntry.Value : DualDisplayMode.SplitCorners;
         public static HoldSwapKey HoldKey =>
             HoldKeyEntry != null ? HoldKeyEntry.Value : HoldSwapKey.Alt;
+        public static HoldDefaultView HoldDefault =>
+            HoldDefaultEntry != null ? HoldDefaultEntry.Value : HoldDefaultView.Real;
+        public static bool HoldDefaultIsLabel => HoldDefault == HoldDefaultView.Label;
         public static bool RequireScanUnowned =>
             RequireScanUnownedEntry != null && RequireScanUnownedEntry.Value;
         public static bool UseRealPurity => PurityDisplay == PurityMode.Real;
@@ -197,7 +207,7 @@ namespace ItemBadges
 
             DualDisplayEntry = Bind(cfg.DefineEnum(
                 "dual_display_mode",
-                DualDisplayMode.Alternate,
+                DualDisplayMode.SplitCorners,
                 "appearance",
                 () => ModEntry.L("cfg_dual_display"),
                 () => ModEntry.L("cfg_dual_display_tip")));
@@ -208,6 +218,13 @@ namespace ItemBadges
                 "appearance",
                 () => ModEntry.L("cfg_hold_key"),
                 () => ModEntry.L("cfg_hold_key_tip")));
+
+            HoldDefaultEntry = Bind(cfg.DefineEnum(
+                "hold_default",
+                HoldDefaultView.Real,
+                "appearance",
+                () => ModEntry.L("cfg_hold_default"),
+                () => ModEntry.L("cfg_hold_default_tip")));
 
             RequireScanUnownedEntry = Bind(cfg.Define(
                 "require_scan_unowned",

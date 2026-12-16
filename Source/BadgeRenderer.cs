@@ -89,6 +89,12 @@ namespace ItemBadges
             }
         }
 
+        private static bool ShowingHoldLabel()
+        {
+            bool defaultLabel = BadgeConfig.HoldDefaultIsLabel;
+            return holdKeyDown ? !defaultLabel : defaultLabel;
+        }
+
         private static bool IsHoldKeyPressed()
         {
             switch (BadgeConfig.HoldKey)
@@ -237,7 +243,9 @@ namespace ItemBadges
                 return;
             }
 
-            bool showingLabel = dualMode == DualDisplayMode.HoldKey ? holdKeyDown : showLabelPhase;
+            bool showingLabel = dualMode == DualDisplayMode.HoldKey
+                ? ShowingHoldLabel()
+                : showLabelPhase;
             Sprite chosen = showingLabel
                 ? BadgeSprite.Create(label, BadgeConfig.Style, 1, BadgePalette.LabelBorder)
                 : BadgeSprite.Create(real, BadgeConfig.Style);

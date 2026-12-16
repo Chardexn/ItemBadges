@@ -10,12 +10,12 @@ cfg_section_ingot,金属锭
 cfg_section_chem,化学品
 cfg_section_compacted,压块
 cfg_style,角标样式
-cfg_style_tip,色块：只显示颜色。数字：色块内像素字。箭头：空心三角表示高低。
+cfg_style_tip,色块：只显示颜色。\n数字：色块内像素字。\n箭头：空心三角表示高低。
 opt_style_block,仅色块
 opt_style_number,数字
 opt_style_arrow,箭头
 cfg_scheme,配色方案
-cfg_scheme_tip,每种方案都是 7 色，正中为 0。默认：黑红灰白黄蓝绿。也可换成黑红灰白绿蓝黄，或灰白绿蓝紫金红。
+cfg_scheme_tip,每种方案都是 7 色，正中为 0。\n默认：黑红灰白黄蓝绿。\n也可换成黑红灰白绿蓝黄，或灰白绿蓝紫金红。
 opt_scheme_ybg,黑红灰白黄蓝绿
 opt_scheme_gby,黑红灰白绿蓝黄
 opt_scheme_rarity,灰白绿蓝紫金红
@@ -28,35 +28,39 @@ opt_corner_br,右下
 cfg_legend_expanded,显示品质对照
 cfg_legend_expanded_tip,打开后在本页画出各类物品的色阶图例。关掉可缩短设置页。
 cfg_water_number,水质数值
-cfg_water_number_tip,水品质：相对基础水的档位（纯水 +2）。酿酒值：按酿酒水质分 W（纯水/优质均为 +1，沟渠 -3）。
+cfg_water_number_tip,水品质：相对基础水的档位（纯水 +2）。\n酿酒值：按酿酒水质分 W（纯水/优质均为 +1，沟渠 -3）。
 opt_water_quality,按水品质
 opt_water_wine,按酿酒值
 cfg_purity_mode,纯度显示
-cfg_purity_mode_tip,标签纯度：只看贴纸上的档，不需分析仪。真实纯度：只看实际档（水需 AquaScan/未用试纸/成分光谱仪，化学品需成分光谱仪）。标签与真实（默认）：两者一致时显示单角标，不同时按「差异展示方式」同时呈现；未持有检测仪或未扫描时自动退化为标签纯度。
+cfg_purity_mode_tip,标签纯度：只看贴纸上的档，不需分析仪。\n真实纯度：只看实际档（水需 AquaScan/未用试纸/成分光谱仪，化学品需成分光谱仪）。\n标签与真实（默认）：两者一致时显示单角标，不同时按「差异展示方式」同时呈现；未持有检测仪或未扫描时自动退化为标签纯度。
 opt_purity_label,标签纯度
 opt_purity_real,真实纯度
 opt_purity_both,标签与真实
 cfg_dual_display,差异展示方式
-cfg_dual_display_tip,仅在「纯度显示」为「标签与真实」且标签与实际不同时生效。标签角标用浅色边框区分，真实角标用深色边框。双角分显：同排左右两角分别显示标签与真实。框内 / 分隔：单框左标签/右真实。按住按键切换：平时显示真实，按住设定键切换为标签。
+cfg_dual_display_tip,仅在「纯度显示」为「标签与真实」且标签与实际不同时生效。标签角标浅色边框，真实角标深色边框。\n交替显示：两种角标轮流切换。\n双角分显：同排左右两角分别显示标签与真实。\n框内 / 分隔：单框左标签/右真实。\n按住按键切换：平时显示「默认展示」所选品质，按住设定键换成另一种。
 opt_dual_alternate,交替显示
 opt_dual_split,双角分别显示
 opt_dual_slash,框内 / 分隔
 opt_dual_hold_key,按住按键切换
 cfg_hold_key,切换按键
-cfg_hold_key_tip,当「差异展示方式」选「按住按键切换」时，按住此键将真实品质临时切换为标签品质。
+cfg_hold_key_tip,当「差异展示方式」选「按住按键切换」时，按住此键会把当前角标临时换成另一种品质。
 opt_key_alt,Alt
 opt_key_shift,Shift
 opt_key_ctrl,Ctrl
 opt_key_tab,Tab
 opt_key_space,Space
+cfg_hold_default,默认展示
+cfg_hold_default_tip,仅「按住按键切换」时生效。未按键时显示此项，按住切换键后显示另一种。\n真实品质：平时显示真实，按住显示标签。\n标签品质：平时显示标签，按住显示真实。
+opt_hold_real,真实品质
+opt_hold_label,标签品质
 cfg_require_scan_unowned,未持有物品需先扫描
 cfg_require_scan_unowned_tip,开启后，商人出售或顾客待售等尚未持有的物品，在用对应工具扫描/放大镜检查前不显示真实品质（标签纯度、酵母、酒照常显示）；买下后自动显示。
 cfg_wine_number,酒品质数值
-cfg_wine_number_tip,档位：自酿（2 分）为 0，琼浆（6 分）+3；更高分同色、数字继续加。评分：显示酒分原值。
+cfg_wine_number_tip,档位：自酿（2 分）为 0，琼浆（6 分）+3；更高分同色、数字继续加。\n评分：显示酒分原值。
 opt_wine_grade,按档位
 opt_wine_score,按评分
 cfg_yeast_number,酵母数值
-cfg_yeast_number_tip,酿酒值：任意合法酵母都是 +1，颜色按品级。发酵天数：每晚减酵母强度，普通约 2 天，超级约 1 天。非法酵母红色。
+cfg_yeast_number_tip,酿酒值：任意合法酵母都是 +1，颜色按品级。\n发酵天数：每晚减酵母强度，普通约 2 天，超级约 1 天。非法酵母红色。
 opt_yeast_score,酿酒值
 opt_yeast_days,发酵天数
 cfg_legend,品质对照

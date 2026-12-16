@@ -10,12 +10,12 @@ cfg_section_ingot,Ingots
 cfg_section_chem,Chemicals
 cfg_section_compacted,Compacted
 cfg_style,Badge style
-cfg_style_tip,Swatch: color only. Number: pixel digits in the box. Arrow: hollow chevrons for high/low.
+cfg_style_tip,Swatch: color only.\nNumber: pixel digits in the box.\nArrow: hollow chevrons for high/low.
 opt_style_block,Swatch only
 opt_style_number,Numbers
 opt_style_arrow,Arrows
 cfg_scheme,Color scheme
-cfg_scheme_tip,Each scheme has 7 colors; the middle is 0. Default: black-red-gray-white-yellow-blue-green. Also green-blue-yellow positives, or gray-white-green-blue-purple-gold-red.
+cfg_scheme_tip,Each scheme has 7 colors; the middle is 0.\nDefault: black-red-gray-white-yellow-blue-green.\nAlso green-blue-yellow positives, or gray-white-green-blue-purple-gold-red.
 opt_scheme_ybg,Black-red-gray-white-yellow-blue-green
 opt_scheme_gby,Black-red-gray-white-green-blue-yellow
 opt_scheme_rarity,Gray-white-green-blue-purple-gold-red
@@ -28,35 +28,39 @@ opt_corner_br,Bottom right
 cfg_legend_expanded,Show quality legend
 cfg_legend_expanded_tip,When on, draws the color-scale previews on this page. Turn off to keep the settings short.
 cfg_water_number,Water numbers
-cfg_water_number_tip,Quality: grades relative to base water (pure +2). Wine score: brewing W (pure and high-quality both +1; gutterflow -3).
+cfg_water_number_tip,Quality: grades relative to base water (pure +2).\nWine score: brewing W (pure and high-quality both +1; gutterflow -3).
 opt_water_quality,By water grade
 opt_water_wine,By wine score
 cfg_purity_mode,Purity display
-cfg_purity_mode_tip,Label: sticker grade only, no analyser needed. Real: actual grade only (water needs AquaScan, an unused test strip, or the composition spectrometer; chemicals need the composition spectrometer). Label & real (default): shows a single badge when they match, or uses the mismatch display mode when they differ; falls back to label if you lack the tool or haven't scanned yet.
+cfg_purity_mode_tip,Label: sticker grade only, no analyser needed.\nReal: actual grade only (water needs AquaScan, an unused test strip, or the composition spectrometer; chemicals need the composition spectrometer).\nLabel & real (default): shows a single badge when they match, or uses the mismatch display mode when they differ; falls back to label if you lack the tool or haven't scanned yet.
 opt_purity_label,Label purity
 opt_purity_real,Real purity
 opt_purity_both,Label & real
 cfg_dual_display,Mismatch display
-cfg_dual_display_tip,Used when Purity display is Label & real and label differs from real. Label badges use a light border and real badges use a dark border. Split corners: label and real on opposite corners of the same row. Slash: single badge with label/real. Hold key: shows real normally and label while held.
+cfg_dual_display_tip,Used when Purity display is Label & real and label differs from real. Label badges use a light border and real badges use a dark border.\nAlternate: the two badges take turns.\nSplit corners: label and real on opposite corners of the same row.\nSlash: single badge with label/real.\nHold key: shows the Default view, and the other grade while the key is held.
 opt_dual_alternate,Alternate
 opt_dual_split,Split corners
 opt_dual_slash,Slash (label/real)
 opt_dual_hold_key,Hold key to swap
 cfg_hold_key,Swap key
-cfg_hold_key_tip,Key held to temporarily show label purity when Mismatch display is set to Hold key to swap.
+cfg_hold_key_tip,When Mismatch display is Hold key to swap, holding this key temporarily shows the other grade.
 opt_key_alt,Alt
 opt_key_shift,Shift
 opt_key_ctrl,Ctrl
 opt_key_tab,Tab
 opt_key_space,Space
+cfg_hold_default,Default view
+cfg_hold_default_tip,Only used with Hold key to swap. Shown while the key is up; holding the key shows the other grade.\nReal: real while idle, label while held.\nLabel: label while idle, real while held.
+opt_hold_real,Real quality
+opt_hold_label,Label quality
 cfg_require_scan_unowned,Require scan for unowned items
 cfg_require_scan_unowned_tip,When on, unowned items (e.g. merchant goods or customer offers) hide their real quality until scanned or inspected with the matching tool. Label purity, yeast, and wine still show; buying the item reveals it automatically.
 cfg_wine_number,Wine numbers
-cfg_wine_number_tip,Grade: homemade (score 2) is 0, vintage (6) is +3; higher scores keep the top color and keep counting. Score: show the raw wine points.
+cfg_wine_number_tip,Grade: homemade (score 2) is 0, vintage (6) is +3; higher scores keep the top color and keep counting.\nScore: show the raw wine points.
 opt_wine_grade,By grade
 opt_wine_score,By score
 cfg_yeast_number,Yeast numbers
-cfg_yeast_number_tip,Wine score: every legal yeast is +1; color shows grade. Ferment days: nights remaining drop by yeast power (normal ~2, super ~1). Illegal yeast is red.
+cfg_yeast_number_tip,Wine score: every legal yeast is +1; color shows grade.\nFerment days: nights remaining drop by yeast power (normal ~2, super ~1). Illegal yeast is red.
 opt_yeast_score,Wine score
 opt_yeast_days,Ferment days
 cfg_legend,Quality legend

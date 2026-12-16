@@ -67,7 +67,7 @@ namespace ItemBadges
             if (entry.Tooltip != null)
             {
                 string link = "modcfg:" + config.ModId + ":" + entry.Key;
-                TMPIconHover.CustomLinks[link] = entry.Tooltip;
+                TMPIconHover.CustomLinks[link] = ConfigTooltip.Wrap(entry.Tooltip);
                 label = label + " <link=\"" + link + "\"><sprite name=\"info\" tint=1></link>";
             }
 
@@ -171,7 +171,7 @@ namespace ItemBadges
         {
             string label = ModEntry.L(titleKey);
             string link = "modcfg:" + ModEntry.MOD_ID + ":legend_" + imageId;
-            TMPIconHover.CustomLinks[link] = () => ModEntry.L(tipKey);
+            TMPIconHover.CustomLinks[link] = ConfigTooltip.Wrap(() => ModEntry.L(tipKey));
             label = label + " <link=\"" + link + "\"><sprite name=\"info\" tint=1></link>";
 
             b.BeginRow(4f, TextAnchor.MiddleLeft);
@@ -450,6 +450,15 @@ namespace ItemBadges
                     ModEntry.L("opt_key_ctrl"),
                     ModEntry.L("opt_key_tab"),
                     ModEntry.L("opt_key_space")
+                };
+            }
+
+            if (entry.Key == "hold_default")
+            {
+                return new[]
+                {
+                    ModEntry.L("opt_hold_real"),
+                    ModEntry.L("opt_hold_label")
                 };
             }
 
