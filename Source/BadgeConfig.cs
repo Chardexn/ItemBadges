@@ -87,6 +87,7 @@ namespace ItemBadges
         public static ConfigEntry<bool> GunEnabledEntry { get; private set; }
         public static ConfigEntry<bool> IngotEnabledEntry { get; private set; }
         public static ConfigEntry<bool> ChemEnabledEntry { get; private set; }
+        public static ConfigEntry<bool> CompactedEnabledEntry { get; private set; }
 
         public static BadgeStyle Style => StyleEntry != null ? StyleEntry.Value : BadgeStyle.Number;
         public static ColorScheme Scheme =>
@@ -117,6 +118,7 @@ namespace ItemBadges
         public static bool GunEnabled => GunEnabledEntry == null || GunEnabledEntry.Value;
         public static bool IngotEnabled => IngotEnabledEntry == null || IngotEnabledEntry.Value;
         public static bool ChemEnabled => ChemEnabledEntry == null || ChemEnabledEntry.Value;
+        public static bool CompactedEnabled => CompactedEnabledEntry == null || CompactedEnabledEntry.Value;
 
         #region MARK: 定义
         public static void Define()
@@ -248,6 +250,13 @@ namespace ItemBadges
                 "chem",
                 () => ModEntry.L("cfg_chem"),
                 () => ModEntry.L("cfg_chem_tip")));
+
+            CompactedEnabledEntry = Bind(cfg.Define(
+                "compacted_enabled",
+                true,
+                "compacted",
+                () => ModEntry.L("cfg_compacted"),
+                () => ModEntry.L("cfg_compacted_tip")));
         }
         #endregion
 

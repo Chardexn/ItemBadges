@@ -18,6 +18,7 @@ namespace ItemBadges
         private const string PreviewGunId = "preview_gun";
         private const string PreviewIngotId = "preview_ingot";
         private const string PreviewChemId = "preview_chem";
+        private const string PreviewCompactedId = "preview_compacted";
 
         private static readonly string[] LegendIds =
         {
@@ -29,7 +30,8 @@ namespace ItemBadges
             "label_" + PreviewYeastId, PreviewYeastId,
             "label_" + PreviewGunId, PreviewGunId,
             "label_" + PreviewIngotId, PreviewIngotId,
-            "label_" + PreviewChemId, PreviewChemId
+            "label_" + PreviewChemId, PreviewChemId,
+            "label_" + PreviewCompactedId, PreviewCompactedId
         };
 
         #region MARK: 补丁
@@ -155,6 +157,7 @@ namespace ItemBadges
                 AddLegendRow(b, "cfg_legend_gun", "cfg_legend_gun_tip", PreviewGunId, GunBadge.Legend(), style);
                 AddLegendRow(b, "cfg_legend_ingot", "cfg_legend_ingot_tip", PreviewIngotId, IngotBadge.Legend(), style);
                 AddLegendRow(b, "cfg_legend_chem", "cfg_legend_chem_tip", PreviewChemId, ChemBadge.Legend(), style);
+                AddLegendRow(b, "cfg_legend_compacted", "cfg_legend_compacted_tip", PreviewCompactedId, CompactedBadge.Legend(), style);
             }
         }
 
@@ -208,6 +211,7 @@ namespace ItemBadges
                 SetPreview(PreviewGunId, GunBadge.Legend(), style);
                 SetPreview(PreviewIngotId, IngotBadge.Legend(), style);
                 SetPreview(PreviewChemId, ChemBadge.Legend(), style);
+                SetPreview(PreviewCompactedId, CompactedBadge.Legend(), style);
             }
         }
 
@@ -525,6 +529,7 @@ namespace ItemBadges
             __result.Get("section_gun")?.SetText(ModEntry.L("cfg_section_gun"));
             __result.Get("section_ingot")?.SetText(ModEntry.L("cfg_section_ingot"));
             __result.Get("section_chem")?.SetText(ModEntry.L("cfg_section_chem"));
+            __result.Get("section_compacted")?.SetText(ModEntry.L("cfg_section_compacted"));
 
             CustomUIElement toggle = __result.Get("legend_expanded");
             bool expanded = toggle != null && toggle.GetBool();

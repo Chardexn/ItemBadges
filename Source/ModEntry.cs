@@ -31,6 +31,7 @@ namespace ItemBadges
             GunBadge.Register();
             IngotBadge.Register();
             ChemBadge.Register();
+            CompactedBadge.Register();
             ModHook.OnGameLoadedLate += OnGameLoaded;
             ModHook.OnShutterOpenedLate += OnShutterOpened;
             ModHook.OnWakingUpLate += OnNightlyRefresh;
@@ -41,6 +42,7 @@ namespace ItemBadges
             ModHelper.AddDebugFunction(MOD_ID, ModHelper.DEBUG_CATEGORY_SPAWN, "IB Wine", WineBadge.SpawnSamples);
             ModHelper.AddDebugFunction(MOD_ID, ModHelper.DEBUG_CATEGORY_SPAWN, "IB Ingots", IngotBadge.SpawnSamples);
             ModHelper.AddDebugFunction(MOD_ID, ModHelper.DEBUG_CATEGORY_SPAWN, "IB Chems", ChemBadge.SpawnSamples);
+            ModHelper.AddDebugFunction(MOD_ID, ModHelper.DEBUG_CATEGORY_SPAWN, "IB Compacted", CompactedBadge.SpawnSamples);
             ModHelper.AddDebugFunction(MOD_ID, ModHelper.DEBUG_CATEGORY_SPAWN, "IB Guns", GunBadge.SpawnSamples);
             ModHelper.AddDebugFunction(MOD_ID, ModHelper.DEBUG_CATEGORY_COMMAND, "IB Showcase Vanilla", BadgeShowcase.RunVanilla);
             ModHelper.AddDebugFunction(MOD_ID, ModHelper.DEBUG_CATEGORY_COMMAND, "IB Showcase Guns", BadgeShowcase.RunGuns);

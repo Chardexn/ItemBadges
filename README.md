@@ -1,10 +1,10 @@
 # 物品角标
 
-《深空当铺》模组：在葡萄、酵母、水、成品酒、枪械、金属锭和化学品的角落画出品质角标（色块 / 像素数字 / 箭头）。只改显示层，不修改游戏数值、配方或价格公式。兼容《酿酒拓展》。
+《深空当铺》模组：在葡萄、酵母、水、成品酒、枪械、金属锭、化学品和压块物品的角落画出品质/数量角标（色块 / 像素数字 / 箭头）。只改显示层，不修改游戏数值、配方或价格公式。兼容《酿酒拓展》。
 
-A *Probably Stolen* display-only mod that draws a corner quality badge on berries, yeast, water, wine, guns, metal ingots, and chemicals. Compatible with Brewing Expansion.
+A *Probably Stolen* display-only mod that draws a corner quality/count badge on berries, yeast, water, wine, guns, metal ingots, chemicals, and compacted items. Compatible with Brewing Expansion.
 
-**适配游戏：** 1.0.0（覆盖该补丁全部热修复）  
+**适配游戏：** 1.0.0 / 1.0.1（各覆盖该补丁全部热修复）  
 **作者：** kirkxia
 
 ## 做什么
@@ -18,6 +18,7 @@ A *Probably Stolen* display-only mod that draws a corner quality badge on berrie
 - **枪械**（不需工具）：良好为 `+0`。差 `-2` / 一般 `-1` / 良好 `+0` / 极佳 `+1` / 新品 `+2`。成色档跟「纯度显示」。只标枪械与电击枪，冷兵器不标
 - **金属锭**（不需工具）：平均（Fair）为 `+0`。极低 `-2` / 低 `-1` / 平均 `+0` / 高 `+1` / 极高 `+2` / 完美 `+3`。可看标签或真实纯度
 - **化学品**：街头标准为 `+0`。淀粉 `-3` / 垃圾 `-2` / 掺假 `-1` / 街头 `+0` / 近制药 `+1` / 制药 `+2` / 实验室 `+3`。标签档不需工具；真实档需成分光谱仪
+- **压块物品**（不需工具）：废料压块机、零件收纳盒、电线卷线器产出的六种压块物品（压实废金属、压实垃圾、电子零件盘、螺丝盒、电线卷、线材卷），角标数字显示已装数量（1–20，满载 20），颜色与箭头按数量分 7 档（1–3 最低色，19–20 最高色）
 
 默认配色「黑红灰白黄蓝绿」七色正中（白色）为 `+0`。可换成「黑红灰白绿蓝黄」或「灰白绿蓝紫金红」（蓝色为 0，红色最高）。
 
@@ -53,6 +54,7 @@ A *Probably Stolen* display-only mod that draws a corner quality badge on berrie
 | 武器 | 显示枪械成色 | 开 | 只标枪械与电击枪 |
 | 金属锭 | 显示金属锭纯度 | 开 | 开关 |
 | 化学品 | 显示化学品纯度 | 开 | 开关 |
+| 压块 | 显示压块数量 | 开 | 开关（数量 1–20 按档配色） |
 
 ## 安装
 
@@ -76,4 +78,4 @@ dotnet build -c Release
 
 ## 反馈
 
-遇到报错、显示错位或有建议，请在 Steam 创意工坊评论区或 [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues) 留言，并尽量附带游戏版本、模组版本（当前 v1.12）、操作截图与 `Player.log`。
+遇到报错、显示错位或有建议，请在 Steam 创意工坊评论区或 [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues) 留言，并尽量附带游戏版本、模组版本（当前 v1.13）、操作截图与 `Player.log`。

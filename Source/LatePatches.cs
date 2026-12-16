@@ -38,9 +38,10 @@ namespace ItemBadges
                 nameof(OnItemArg0));
 
             // 净水与液体变化（方法体引用 Liquid.Liquids，禁止在主菜单 PatchAll）
+            // PurifyContainer(machine, waterContainer)：角标要刷新的是第 1 参数的容器，不是第 0 参数的机器。
             PatchPostfix(
                 AccessTools.Method(typeof(MachinePurifier), nameof(MachinePurifier.PurifyContainer)),
-                nameof(OnItemArg0));
+                nameof(OnItemArg1Apply));
             PatchPostfix(
                 AccessTools.Method(typeof(SpriteHelper), nameof(SpriteHelper.UpdateWaterContainerSprite)),
                 nameof(OnItemArg0));
@@ -63,9 +64,23 @@ namespace ItemBadges
                 AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.EmptyContainer)),
                 nameof(OnItemArg0));
 
+            // 倒水与水质更新会清掉上次扫描/试纸标记，扫描状态需跨操作保留（见回调区说明）。
+            PatchPostfix(
+                AccessTools.Method(typeof(WaterFeatureHelper), nameof(WaterFeatureHelper.OnLiquidContainerPourInto)),
+                nameof(OnPourInto));
+            PatchPrefixPostfix(
+                AccessTools.Method(typeof(WaterFeatureHelper), nameof(WaterFeatureHelper.UpdateWaterFeature)),
+                nameof(OnUpdateWaterFeaturePrefix),
+                nameof(OnUpdateWaterFeaturePostfix));
+
             // 枪械成色变化
             PatchPostfix(
                 AccessTools.Method(typeof(GunHelper), nameof(GunHelper.SetEquipmentCondition)),
+                nameof(OnItemArg0));
+
+            // 压块数量变化（打包 / 合并 / 手工加入 / 取出一个 / 消耗一个都经 SetCount）
+            PatchPostfix(
+                AccessTools.Method(typeof(MaterialCompactorHelper), "SetCount"),
                 nameof(OnItemArg0));
 
             // 扫描与检查记录（未持有物品扫描后解锁真实品质显示）
@@ -136,12 +151,63 @@ namespace ItemBadges
                 ModEntry.Instance?.Log.Warning("LatePatches.Patch failed for " + target.Name + ": " + ex.Message);
             }
         }
+
+        private static void PatchPrefixPostfix(MethodBase target, string prefixName, string postfixName)
+        {
+            if (target == null)
+            {
+                ModEntry.Instance?.Log.Warning("LatePatches target not found for " + prefixName + "/" + postfixName);
+                return;
+            }
+
+            try
+            {
+                MethodInfo prefix = AccessTools.Method(typeof(LatePatches), prefixName);
+                MethodInfo postfix = AccessTools.Method(typeof(LatePatches), postfixName);
+                harmony.Patch(target, prefix: new HarmonyMethod(prefix), postfix: new HarmonyMethod(postfix));
+                Patched.Add(target);
+            }
+            catch (Exception ex)
+            {
+                ModEntry.Instance?.Log.Warning("LatePatches.Patch failed for " + target.Name + ": " + ex.Message);
+            }
+        }
         #endregion
 
         #region MARK: 回调
         private static void OnItemArg0(GameItem __0)
         {
             BadgeRenderer.ApplyItem(__0);
+        }
+
+        private static void OnItemArg1Apply(GameItem __1)
+        {
+            BadgeRenderer.ApplyItem(__1);
+        }
+
+        // UpdateWaterFeature 会在方法体内清掉 LAST_SCAN_RESULT_TAG 并（标签与实际不同时）清掉 STRIP_TESTED_TAG、把特征设为未暴露。
+        // 前置先记下当前是否已被扫描/检查，后置把它恢复到 mod 侧扫描记录里；否则真实纯度会退化为仅显示标签（如水经水桶倒灌进净水器净化后）。
+        private static bool OnUpdateWaterFeaturePrefix(GameItem __0, out GameItem __state)
+        {
+            __state = __0 != null && ScanTracker.IsScanned(__0) ? __0 : null;
+            return true;
+        }
+
+        private static void OnUpdateWaterFeaturePostfix(GameItem __state)
+        {
+            if (__state != null)
+            {
+                ScanTracker.MarkScanned(__state);
+            }
+        }
+
+        // 倒进空容器时其中的水是整体转移：目标容器继承来源容器的扫描状态（游戏只复制标签纯度，不复制扫描记录）。
+        private static void OnPourInto(GameItem __0, GameItem __1, bool __2)
+        {
+            if (__2 && __0 != null && __1 != null && ScanTracker.IsScanned(__1))
+            {
+                ScanTracker.MarkScanned(__0);
+            }
         }
 
         private static void OnScannedArg0(GameItem __0)

@@ -8,6 +8,7 @@ cfg_section_wine,酒
 cfg_section_gun,武器
 cfg_section_ingot,金属锭
 cfg_section_chem,化学品
+cfg_section_compacted,压块
 cfg_style,角标样式
 cfg_style_tip,色块：只显示颜色。数字：色块内像素字。箭头：空心三角表示高低。
 opt_style_block,仅色块
@@ -89,3 +90,7 @@ cfg_ingot,显示金属锭纯度
 cfg_ingot_tip,金属锭。平均（Fair，售价±0%）为 0。极低 -2 / 低 -1 / 平均 0 / 高 +1 / 极高 +2 / 完美 +3。可按「纯度显示」看标签或真实纯度。
 cfg_chem,显示化学品纯度
 cfg_chem_tip,标签档不需工具；真实档需要成分光谱仪。街头标准（售价±0%）为 0。淀粉 -3 / 垃圾 -2 / 掺假 -1 / 街头 0 / 近制药 +1 / 制药 +2 / 实验室 +3。
+cfg_legend_compacted,压块数量
+cfg_legend_compacted_tip,三台打包工具（废料压块机、零件收纳盒、电线卷线器）产出的压块物品。数字为已装数量（上限 20），颜色按数量分档：1-3 最低色、4-6、7-9、10-12 正中色、13-15、16-18、19-20 最高色。
+cfg_compacted,显示压块数量
+cfg_compacted_tip,压块物品（压实废金属、压实垃圾、电子零件盘、螺丝盒、电线卷、线材卷）的已装数量，范围 1-20（满载 20）。数字显示实际数量，颜色与箭头按数量分档。不需要工具。

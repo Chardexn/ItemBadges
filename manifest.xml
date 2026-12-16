@@ -3,12 +3,13 @@
   <ID>item_badges</ID>
   <Name>物品角标</Name>
   <Author>kirkxia</Author>
-  <ModVersion>1.12</ModVersion>
-  <Description>在葡萄、酵母、水、成品酒、枪械、金属锭和化学品的角落显示品质角标。支持标签与真实双品质差异展示（交替/双角/框内斜杠/按键切换）、成分光谱仪测水、未持有物品扫描前隐藏真实品质；兼容酿酒拓展。</Description>
+  <ModVersion>1.13</ModVersion>
+  <Description>在葡萄、酵母、水、成品酒、枪械、金属锭、化学品和压块物品的角落显示品质/数量角标。支持标签与真实双品质差异展示（交替/双角/框内斜杠/按键切换）、成分光谱仪测水、未持有物品扫描前隐藏真实品质；兼容酿酒拓展。</Description>
   <GameVersions>
     <Version>0.46</Version>
     <Version>0.46D</Version>
     <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
   </GameVersions>
   <Prerequisites />
   <Assemblies>

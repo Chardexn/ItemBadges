@@ -1,8 +1,8 @@
-原版游戏里，葡萄、酵母、水、成品酒、枪械、金属锭和化学品的外观接近，品质与纯度藏在标签、悬停说明或鉴定结果里，仓库和货架一多就很难一眼分清。
+原版游戏里，葡萄、酵母、水、成品酒、枪械、金属锭、化学品和压块物品的外观接近，品质与纯度藏在标签、悬停说明或鉴定结果里，仓库和货架一多就很难一眼分清。
 
 本模组在物品格子一角直接叠加品质角标（色块 / 像素数字 / 箭头），方便快速分辨与整理；物品旋转后仍会贴到离设定方向最近的实际占用格，单格物品的角标会自动缩小以减少遮挡。只改显示层，不修改游戏数值、配方或价格公式。
 
-适配游戏：1.0.0（覆盖该补丁全部热修复）
+适配游戏：1.0.0 / 1.0.1（各覆盖该补丁全部热修复）
 
 ## 怎么用
 
@@ -17,6 +17,7 @@
 - **枪械**（不需工具）：只标枪械与电击枪，冷兵器不标。差 -2 / 一般 -1 / 良好 +0 / 极佳 +1 / 新品 +2。成色跟「纯度显示」
 - **金属锭**（不需工具）：以平均（Fair）为 +0。极低 -2 / 低 -1 / 平均 +0 / 高 +1 / 极高 +2 / 完美 +3。跟「纯度显示」读标签或真实纯度
 - **化学品**：以街头标准为 +0。淀粉 -3 / 垃圾 -2 / 掺假 -1 / 街头 +0 / 近制药 +1 / 制药 +2 / 实验室 +3。标签纯度不需工具；真实纯度需成分光谱仪
+- **压块物品**（不需工具）：废料压块机、零件收纳盒、电线卷线器产出的六种压块物品，角标数字显示已装数量（1–20，满载 20），颜色与箭头按数量分 7 档
 
 默认配色为「黑红灰白黄蓝绿」，7 色正中（白）为 +0。
 
@@ -37,7 +38,7 @@
 
 ## 反馈
 
-遇到报错、显示错位或有改进建议，请附带游戏版本、模组版本（当前 v1.12）、你的操作、截图以及一段 `Player.log`：
+遇到报错、显示错位或有改进建议，请附带游戏版本、模组版本（当前 v1.13）、你的操作、截图以及一段 `Player.log`：
 
 - 创意工坊评论（本页）
 - GitHub Issues：[Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges/issues)
@@ -45,6 +46,11 @@
 源码：[Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges)
 
 ## 更新历史
+
+**v1.13**
+- 新增压块物品数量角标：废料压块机、零件收纳盒、电线卷线器产出的六种压块物品显示已装数量（1–20），颜色按数量分 7 档；可在设置中单独关闭
+- 修复水经水桶倒入、再放入净水器净化后双标签退化为仅显示标注标签的问题（扫描状态会跨倒水与水质更新保留；净水完成后刷新的是容器角标）
+- 适配游戏 1.0.1
 
 **v1.12**
 - 修复系统语言与游戏内语言不同时（如日区系统选中文），水质分析仪与成分光谱仪的成分列表显示为系统语言的问题（改在进存档后再应用涉液补丁，避免切语言前触发 `Liquid` 静态初始化）
@@ -74,9 +80,9 @@
 
 ---
 
-In the vanilla game, berries, yeast, water, wine, guns, ingots, and chemicals look nearly identical while their quality or purity sits inside labels or inspection tooltips. This mod draws a compact corner badge (swatch, pixel number, or arrow) directly on each item cell. Badges snap to the nearest occupied cell on irregular shapes like guns and shrink on 1x1 items. Display-only: it never alters game stats, recipes, or prices.
+In the vanilla game, berries, yeast, water, wine, guns, ingots, chemicals, and compacted items look nearly identical while their quality or purity sits inside labels or inspection tooltips. This mod draws a compact corner badge (swatch, pixel number, or arrow) directly on each item cell. Badges snap to the nearest occupied cell on irregular shapes like guns and shrink on 1x1 items. Display-only: it never alters game stats, recipes, or prices.
 
-Game versions: 1.0.0
+Game versions: 1.0.0 / 1.0.1
 
 ## How to use
 
@@ -90,6 +96,7 @@ Game versions: 1.0.0
 - **Guns** (no tool): firearms and stun guns only (melee excluded). Poor -2 / fair -1 / good +0 / excellent +1 / new +2, following Purity display
 - **Ingots** (no tool): fair = +0, very low -2 to perfect +3, following Purity display
 - **Chemicals**: street standard = +0, starch -3 to lab pure +3. Label needs no tool; real needs the composition spectrometer
+- **Compacted items** (no tool): the six compacted items from the scrap compactor, parts organizer, and wire spooler show their packed count (1-20, full at 20) in the badge number, with color stepping by count
 
 ## Settings
 
@@ -108,11 +115,13 @@ Disable and restart. Display-only; saves and items stay untouched.
 
 ## Feedback
 
-Please include game version, mod version (v1.12), what happened, a screenshot, and `Player.log` in workshop comments or [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues).
+Please include game version, mod version (v1.13), what happened, a screenshot, and `Player.log` in workshop comments or [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues).
 
 Source: [Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges)
 
 ## Changelog
+
+**v1.13** Added compacted-item count badges (scrap compactor / parts organizer / wire spooler outputs, counts 1-20 with stepped colors, can be turned off separately); fixed water losing its dual label/real badge after being poured through a jug into a purifier; added game 1.0.1 support.
 
 **v1.12** Fixed water/chem scanner ingredient lists staying in the OS locale (e.g. Japanese when playing in Chinese) by deferring liquid-touching Harmony patches until after entering a save; composition spectrometer now counts as a water tester; added "Require scan for unowned items" option; added "Label & real" purity mode (default) with Alternate, Split corners, Slash (`label/real`), and Hold-key swap display options.
 
