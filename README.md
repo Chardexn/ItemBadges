@@ -79,4 +79,4 @@ dotnet build -c Release
 
 ## 反馈
 
-遇到报错、显示错位或有建议，请在 Steam 创意工坊评论区或 [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues) 留言，并尽量附带游戏版本、模组版本（当前 v1.14）、操作截图与 `Player.log`。
+遇到报错、显示错位或有建议，请在 Steam 创意工坊评论区或 [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues) 留言，并尽量附带游戏版本、模组版本（当前 v1.15）、操作截图与 `Player.log`。

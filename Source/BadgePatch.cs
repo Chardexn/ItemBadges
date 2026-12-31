@@ -10,33 +10,35 @@ namespace ItemBadges
     /// 禁止在主菜单 PatchAll 阶段直接补丁 WaterFeatureHelper / WaterHelper / MachinePurifier / SpriteHelper：
     /// 会提前触发静态构造，把 PURE_WATER_DISPLAY、Liquid.Liquids 等锁死为系统默认语言。
     /// 这些补丁统一放到 LatePatches 在进游戏后应用。
-    /// 拿起/放下检测仪、放大镜，或改走私者暗格时刷新全部。
+    /// 仅当工具或含工具的容器进出储物空间时预约帧末合并重扫，不在 UI Validate 路径里重扫。
     /// </summary>
     [HarmonyPatch]
     internal static class ValidateSelectLockedPatch
     {
+        private static int insideDepth;
+
+        internal static bool IsInsideValidateSelect => insideDepth > 0;
+
         private static MethodBase TargetMethod()
         {
             return AccessTools.Method(typeof(GameItemElement), "ValidateSelectLocked");
         }
 
-        private static void Postfix(GameItemElement __instance)
+        private static void Prefix()
         {
-            ApplyWithTools(__instance);
+            insideDepth++;
         }
 
-        internal static void ApplyWithTools(GameItemElement element)
+        private static void Finalizer(GameItemElement __instance, Exception __exception)
         {
-            bool tool = ToolAccess.IsTool(element);
-            if (tool)
+            if (insideDepth > 0)
             {
-                ToolAccess.Invalidate();
+                insideDepth--;
             }
 
-            BadgeRenderer.Apply(element);
-            if (tool)
+            if (__exception == null && !BadgeRenderer.IsValidateSuppressed)
             {
-                BadgeRenderer.RefreshAll();
+                BadgeRenderer.Apply(__instance);
             }
         }
     }
@@ -46,14 +48,19 @@ namespace ItemBadges
     {
         private static void Postfix(GameItemElement __instance)
         {
-            ValidateSelectLockedPatch.ApplyWithTools(__instance);
+            if (BadgeRenderer.IsValidateSuppressed || ValidateSelectLockedPatch.IsInsideValidateSelect)
+            {
+                return;
+            }
+
+            BadgeRenderer.Apply(__instance);
         }
     }
 
     [HarmonyPatch]
     internal static class ItemRotatePatch
     {
-        private static System.Collections.Generic.IEnumerable<MethodBase> TargetMethods()
+        private static IEnumerable<MethodBase> TargetMethods()
         {
             yield return AccessTools.Method(typeof(GameItemElement), nameof(GameItemElement.GridRotCCW));
             yield return AccessTools.Method(typeof(GameItemElement), nameof(GameItemElement.GridRotCW));
@@ -71,40 +78,7 @@ namespace ItemBadges
     [HarmonyPatch(typeof(GameSlotInventory), nameof(GameSlotInventory.UncheckedAccept))]
     internal static class ToolboxSlotAcceptPatch
     {
-        private static void Postfix(GameSlotInventory __instance, GameItem item)
-        {
-            BadgeRenderer.ApplyItem(item);
-            if (IsToolboxSlot(__instance) || ToolAccess.IsTool(item))
-            {
-                ToolAccess.Invalidate();
-                BadgeRenderer.RefreshAll();
-            }
-        }
-
-        internal static bool IsToolboxSlot(GameSlotInventory slot)
-        {
-            string id = slot != null ? slot.identifier : null;
-            return id != null && id.StartsWith(ToolboxHelper.TOOLBOX_SLOT_ID_PREFIX);
-        }
-    }
-
-    [HarmonyPatch(typeof(GameSlotInventory), nameof(GameSlotInventory.Expel))]
-    internal static class ToolboxSlotExpelPatch
-    {
-        private static void Postfix(GameSlotInventory __instance, GameItem item)
-        {
-            if (ToolboxSlotAcceptPatch.IsToolboxSlot(__instance) || ToolAccess.IsTool(item))
-            {
-                ToolAccess.Invalidate();
-                BadgeRenderer.RefreshAll();
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(GameGridInventory), nameof(GameGridInventory.UncheckedAccept))]
-    internal static class GridAcceptPatch
-    {
-        private static void Postfix(GameGridInventory __instance, GameItem item, bool __result)
+        private static void Postfix(GameItem item, bool __result)
         {
             if (!__result)
             {
@@ -112,38 +86,81 @@ namespace ItemBadges
             }
 
             BadgeRenderer.ApplyItem(item);
-            if (ShouldRefresh(__instance, item))
+            if (ToolAccess.MayAffectTools(item))
             {
-                ToolAccess.Invalidate();
-                BadgeRenderer.RefreshAll();
+                BadgeRenderer.ScheduleToolRefresh();
             }
         }
+    }
 
-        internal static bool ShouldRefresh(GameInventory inventory, GameItem item)
+    [HarmonyPatch(typeof(GameSlotInventory), nameof(GameSlotInventory.Expel))]
+    internal static class ToolboxSlotExpelPatch
+    {
+        private static void Postfix(GameItem item, bool __result)
         {
-            if (ToolAccess.IsTool(item) || IsSmugglerInventory(inventory))
+            if (__result && ToolAccess.MayAffectTools(item))
             {
-                return true;
+                BadgeRenderer.ScheduleToolRefresh();
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(GameGridInventory), nameof(GameGridInventory.UncheckedAccept))]
+    internal static class GridAcceptPatch
+    {
+        private static void Postfix(GameItem item, bool __result)
+        {
+            if (!__result)
+            {
+                return;
             }
 
-            return item != null && item.contentWindow != null;
-        }
-
-        internal static bool IsSmugglerInventory(GameInventory inventory)
-        {
-            return inventory != null && inventory.identifier == "smuggler_bay";
+            BadgeRenderer.ApplyItem(item);
+            if (ToolAccess.MayAffectTools(item))
+            {
+                BadgeRenderer.ScheduleToolRefresh();
+            }
         }
     }
 
     [HarmonyPatch(typeof(GameGridInventory), nameof(GameGridInventory.Expel))]
     internal static class GridExpelPatch
     {
-        private static void Postfix(GameGridInventory __instance, GameItem item, bool __result)
+        private static void Postfix(GameItem item, bool __result)
         {
-            if (__result && GridAcceptPatch.ShouldRefresh(__instance, item))
+            if (__result && ToolAccess.MayAffectTools(item))
             {
-                ToolAccess.Invalidate();
-                BadgeRenderer.RefreshAll();
+                BadgeRenderer.ScheduleToolRefresh();
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(GameGridScrollableInventory), nameof(GameGridScrollableInventory.UncheckedAccept))]
+    internal static class ScrollableGridAcceptPatch
+    {
+        private static void Postfix(GameItem item, bool __result)
+        {
+            if (!__result)
+            {
+                return;
+            }
+
+            BadgeRenderer.ApplyItem(item);
+            if (ToolAccess.MayAffectTools(item))
+            {
+                BadgeRenderer.ScheduleToolRefresh();
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(GameGridScrollableInventory), nameof(GameGridScrollableInventory.Expel))]
+    internal static class ScrollableGridExpelPatch
+    {
+        private static void Postfix(GameItem item, bool __result)
+        {
+            if (__result && ToolAccess.MayAffectTools(item))
+            {
+                BadgeRenderer.ScheduleToolRefresh();
             }
         }
     }

@@ -24,12 +24,12 @@ namespace ItemBadges
                 return null;
             }
 
-            if (!item.IsTag(WaterHelper.LIQUID_CONTAINER_TAG) || WaterHelper.IsEmpty(item))
+            if (!item.IsTag(WaterHelper.LIQUID_CONTAINER_TAG))
             {
                 return null;
             }
 
-            int waterAmount = item.GetTagReadonly(Liquid.GetCurrentPartFromId("water")).GetInt();
+            int waterAmount = item.ReadTagInt(Liquid.GetCurrentPartFromId("water"));
             if (waterAmount <= 0)
             {
                 return null;

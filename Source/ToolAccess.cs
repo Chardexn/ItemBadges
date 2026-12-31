@@ -5,7 +5,7 @@ namespace ItemBadges
 {
     /// <summary>
     /// 真实纯度：葡萄要放大镜、水要检测仪、化学品要成分光谱仪。
-    /// 扫描含工具箱格子和走私者暗格等带内容窗的容器。
+    /// 单遍图遍历并去重，集齐三类工具即提前短路；支持判断单个物品/容器是否可能影响工具状态。
     /// </summary>
     internal static class ToolAccess
     {
@@ -13,6 +13,11 @@ namespace ItemBadges
         private static bool hasMagnifier;
         private static bool hasWaterTester;
         private static bool hasChemScanner;
+
+        // 复用遍历容器减少 GC；重入时自动回退到局部集合。
+        private static bool scratchBusy;
+        private static readonly Queue<GraphNodeStorage> ScratchQueue = new Queue<GraphNodeStorage>(128);
+        private static readonly HashSet<GraphNodeStorage> ScratchVisited = new HashSet<GraphNodeStorage>();
 
         #region MARK: 查询
         public static bool HasMagnifier()
@@ -46,6 +51,29 @@ namespace ItemBadges
                 || identifier == "chem_scanner";
         }
 
+        /// <summary>
+        /// 物品本身是检测工具，或其嵌套容器内包含至少一件可用检测工具时返回 true。
+        /// </summary>
+        public static bool MayAffectTools(GameItem item)
+        {
+            if (item == null)
+            {
+                return false;
+            }
+
+            if (IsTool(item))
+            {
+                return true;
+            }
+
+            if (item.contentWindow == null)
+            {
+                return false;
+            }
+
+            return ContainsTool(item.contentWindow);
+        }
+
         public static void Invalidate()
         {
             cacheValid = false;
@@ -57,6 +85,28 @@ namespace ItemBadges
             Ensure();
         }
 
+        /// <summary>
+        /// 重新扫描工具并报告能力是否有变化；此前未初始化过时视为有变化。
+        /// </summary>
+        public static bool RescanAndDetectChange()
+        {
+            bool hadCache = cacheValid;
+            bool prevMag = hasMagnifier;
+            bool prevWater = hasWaterTester || hasChemScanner;
+            bool prevChem = hasChemScanner;
+
+            cacheValid = false;
+            Ensure();
+
+            if (!hadCache)
+            {
+                return true;
+            }
+
+            bool curWater = hasWaterTester || hasChemScanner;
+            return prevMag != hasMagnifier || prevWater != curWater || prevChem != hasChemScanner;
+        }
+
         public static void ForEachItem(Action<GameItem> visit)
         {
             if (visit == null)
@@ -66,13 +116,11 @@ namespace ItemBadges
 
             try
             {
-                VisitAll(visit);
-                ItemSelectHandler handler = ItemSelectHandler.current;
-                GameItem equipped = handler != null ? handler.GetEquippedItem() : null;
-                if (equipped != null)
+                VisitAll(delegate(GameItem item)
                 {
-                    visit(equipped);
-                }
+                    visit(item);
+                    return true;
+                });
             }
             catch (Exception ex)
             {
@@ -85,7 +133,7 @@ namespace ItemBadges
             Invalidate();
             Ensure();
             return "magnifier=" + hasMagnifier
-                + " water=" + hasWaterTester
+                + " water=" + (hasWaterTester || hasChemScanner)
                 + " chem=" + hasChemScanner
                 + " toolboxes=" + CountToolboxes();
         }
@@ -106,38 +154,24 @@ namespace ItemBadges
             {
                 VisitAll(delegate(GameItem item)
                 {
-                    if (MatchesMagnifier(item))
+                    if (!magnifier && MatchesMagnifier(item))
                     {
                         magnifier = true;
                     }
 
-                    if (Matches(item, "aquascan", true) || Matches(item, "water_test_strip", false))
+                    if (!water && (Matches(item, "aquascan", true) || Matches(item, "water_test_strip", false)))
                     {
                         water = true;
                     }
 
-                    if (Matches(item, "chem_scanner", true))
+                    if (!chem && Matches(item, "chem_scanner", true))
                     {
                         chem = true;
                     }
+
+                    // 放大镜与成分光谱仪均已确认（光谱仪兼测水）即可提前终止整次遍历。
+                    return !(magnifier && chem);
                 });
-
-                ItemSelectHandler handler = ItemSelectHandler.current;
-                GameItem equipped = handler != null ? handler.GetEquippedItem() : null;
-                if (MatchesMagnifier(equipped))
-                {
-                    magnifier = true;
-                }
-
-                if (Matches(equipped, "aquascan", true) || Matches(equipped, "water_test_strip", false))
-                {
-                    water = true;
-                }
-
-                if (Matches(equipped, "chem_scanner", true))
-                {
-                    chem = true;
-                }
             }
             catch (Exception ex)
             {
@@ -151,167 +185,201 @@ namespace ItemBadges
             cacheValid = true;
         }
 
-        private static void VisitAll(Action<GameItem> visit)
-        {
-            HashSet<GameItem> seen = new HashSet<GameItem>();
-            TryVisitList(SafeFindAllItem(), visit, seen);
-            TryVisitList(SafeOwnedItems(), visit, seen);
-
-            EmporiumEntry shop = EmporiumEntry.Instance;
-            if (shop != null)
-            {
-                VisitStorage(shop.invElement, visit, seen);
-                VisitStorage(shop.invWindow, visit, seen);
-                VisitStorage(shop.backInvinvElement, visit, seen);
-                VisitStorage(shop.backInvWindow, visit, seen);
-                VisitStorage(shop.backInvinvElementCounter, visit, seen);
-                VisitStorage(shop.frontInvinvElement, visit, seen);
-                VisitStorage(shop.frontInvWindow, visit, seen);
-                VisitStorage(shop.docInvElement, visit, seen);
-                VisitStorage(shop.docInvWindow, visit, seen);
-                VisitStorage(shop.showcaseElement, visit, seen);
-                VisitStorage(shop.showcaseWindow, visit, seen);
-                VisitStorage(shop.hiddenElement, visit, seen);
-                VisitStorage(shop.hiddenWindow, visit, seen);
-                VisitStorage(shop.afterhourWindow, visit, seen);
-                VisitStorage(shop.trashInvWindow, visit, seen);
-                VisitStorage(shop.vendingFountainWindow, visit, seen);
-                VisitStorage(shop.vendingMachineWindow, visit, seen);
-            }
-
-            WindowsHandler windows = WindowsHandler.current;
-            if (windows != null && windows.visibleWindows != null)
-            {
-                List<PixelWindow> visible = windows.visibleWindows;
-                for (int i = 0; i < visible.Count; i++)
-                {
-                    VisitStorage(visible[i], visit, seen);
-                }
-            }
-        }
-
-        private static void TryVisitList(List<GameItem> items, Action<GameItem> visit, HashSet<GameItem> seen)
-        {
-            if (items == null)
-            {
-                return;
-            }
-
-            for (int i = 0; i < items.Count; i++)
-            {
-                VisitItem(items[i], visit, seen);
-            }
-        }
-
-        private static void VisitStorage(GraphNodeStorage root, Action<GameItem> visit, HashSet<GameItem> seen)
+        private static bool ContainsTool(GraphNodeStorage root)
         {
             if (root == null)
             {
-                return;
+                return false;
             }
 
+            bool found = false;
             try
             {
-                List<GameItem> items = GraphUtils.FindAllChildrenType<GameItem>(root);
-                TryVisitList(items, visit, seen);
+                TraverseRoots(
+                    new GraphNodeStorage[] { root },
+                    delegate(GameItem item)
+                    {
+                        if (MatchesMagnifier(item)
+                            || Matches(item, "aquascan", true)
+                            || Matches(item, "water_test_strip", false)
+                            || Matches(item, "chem_scanner", true))
+                        {
+                            found = true;
+                            return false;
+                        }
+
+                        return true;
+                    });
             }
             catch (Exception)
             {
+                // 容器遍历异常时保守视为可能含工具，交由帧末全量扫描兜底。
+                return true;
             }
+
+            return found;
         }
 
-        private static void VisitItem(GameItem item, Action<GameItem> visit, HashSet<GameItem> seen)
+        private static void VisitAll(Func<GameItem, bool> visit)
         {
-            if (item == null || !seen.Add(item))
-            {
-                return;
-            }
-
-            visit(item);
-            if (IsToolbox(item))
-            {
-                VisitToolbox(item, visit, seen);
-                return;
-            }
-
-            VisitContent(item, visit, seen);
-        }
-
-        private static void VisitContent(GameItem item, Action<GameItem> visit, HashSet<GameItem> seen)
-        {
-            if (item == null || item.contentWindow == null)
-            {
-                return;
-            }
-
+            Queue<GraphNodeStorage> queue;
+            HashSet<GraphNodeStorage> visited;
+            bool borrowed = AcquireScratch(out queue, out visited);
             try
             {
-                TryVisitList(item.FindAllChildItems(), visit, seen);
-            }
-            catch (Exception)
-            {
-            }
-        }
+                // 优先检查手持装备与主物品栏，工具齐全时可极速短路。
+                ItemSelectHandler handler = ItemSelectHandler.current;
+                GameItem equipped = handler != null ? handler.GetEquippedItem() : null;
+                EnqueueNode(equipped, queue, visited);
 
-        private static void VisitToolbox(GameItem box, Action<GameItem> visit, HashSet<GameItem> seen)
-        {
-            try
-            {
-                List<GameSlotInventory> slots = ToolboxHelper.GetToolboxSlots(box);
-                if (slots != null)
+                EmporiumEntry shop = EmporiumEntry.Instance;
+                if (shop != null)
                 {
-                    for (int i = 0; i < slots.Count; i++)
+                    EnqueueNode(shop.invElement, queue, visited);
+                    EnqueueNode(shop.invWindow, queue, visited);
+                    EnqueueNode(shop.backInvinvElement, queue, visited);
+                    EnqueueNode(shop.backInvWindow, queue, visited);
+                    EnqueueNode(shop.backInvinvElementCounter, queue, visited);
+                    EnqueueNode(shop.frontInvinvElement, queue, visited);
+                    EnqueueNode(shop.frontInvWindow, queue, visited);
+                    EnqueueNode(shop.docInvElement, queue, visited);
+                    EnqueueNode(shop.docInvWindow, queue, visited);
+                    EnqueueNode(shop.showcaseElement, queue, visited);
+                    EnqueueNode(shop.showcaseWindow, queue, visited);
+                    EnqueueNode(shop.hiddenElement, queue, visited);
+                    EnqueueNode(shop.hiddenWindow, queue, visited);
+                    EnqueueNode(shop.afterhourWindow, queue, visited);
+                    EnqueueNode(shop.trashInvElement, queue, visited);
+                    EnqueueNode(shop.trashInvWindow, queue, visited);
+                    EnqueueNode(shop.vendingFountainElement, queue, visited);
+                    EnqueueNode(shop.vendingFountainWindow, queue, visited);
+                    EnqueueNode(shop.vendingMachineElement, queue, visited);
+                    EnqueueNode(shop.vendingMachineWindow, queue, visited);
+                }
+
+                WindowsHandler windows = WindowsHandler.current;
+                if (windows != null && windows.visibleWindows != null)
+                {
+                    List<PixelWindow> visible = windows.visibleWindows;
+                    for (int i = 0; i < visible.Count; i++)
                     {
-                        GameSlotInventory slot = slots[i];
-                        if (slot == null)
-                        {
-                            continue;
-                        }
-
-                        VisitItem(slot.childItem, visit, seen);
-                        List<GameItem> children = slot.childItems;
-                        if (children == null)
-                        {
-                            continue;
-                        }
-
-                        for (int c = 0; c < children.Count; c++)
-                        {
-                            VisitItem(children[c], visit, seen);
-                        }
+                        EnqueueNode(visible[i], queue, visited);
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                ModEntry.Instance?.Log.Warning("toolbox slots failed: " + BoxName(box) + " " + ex.Message);
-            }
 
+                DrainQueue(queue, visited, visit);
+            }
+            finally
+            {
+                ReleaseScratch(borrowed, queue, visited);
+            }
+        }
+
+        private static void TraverseRoots(GraphNodeStorage[] roots, Func<GameItem, bool> visit)
+        {
+            Queue<GraphNodeStorage> queue;
+            HashSet<GraphNodeStorage> visited;
+            bool borrowed = AcquireScratch(out queue, out visited);
             try
             {
-                PixelWindow window = box.contentWindow;
-                if (window != null)
+                for (int i = 0; i < roots.Length; i++)
                 {
-                    List<GameItem> nested = GraphUtils.FindAllChildrenType<GameItem>(window);
-                    TryVisitList(nested, visit, seen);
-                    List<GameSlotInventory> windowSlots =
-                        GraphUtils.FindAllChildrenType(window, (GameSlotInventory s) => true);
-                    if (windowSlots != null)
+                    EnqueueNode(roots[i], queue, visited);
+                }
+
+                DrainQueue(queue, visited, visit);
+            }
+            finally
+            {
+                ReleaseScratch(borrowed, queue, visited);
+            }
+        }
+
+        private static void DrainQueue(
+            Queue<GraphNodeStorage> queue,
+            HashSet<GraphNodeStorage> visited,
+            Func<GameItem, bool> visit)
+        {
+            while (queue.Count > 0)
+            {
+                GraphNodeStorage node = queue.Dequeue();
+                if (node is GameItem item)
+                {
+                    if (!visit(item))
                     {
-                        for (int i = 0; i < windowSlots.Count; i++)
-                        {
-                            GameSlotInventory slot = windowSlots[i];
-                            if (slot != null)
-                            {
-                                VisitItem(slot.childItem, visit, seen);
-                            }
-                        }
+                        return;
                     }
+
+                    // 直接展开内容窗与检视窗，避免访问 item.children 产生临时 List 分配。
+                    EnqueueNode(item.contentWindow, queue, visited);
+                    EnqueueNode(item.examineWindow, queue, visited);
+                    continue;
+                }
+
+                if (node is GameSlotInventory slot && !slot.stealUI)
+                {
+                    EnqueueNode(slot.childItem, queue, visited);
+                    continue;
+                }
+
+                List<GraphNodeStorage> children;
+                try
+                {
+                    children = node.children;
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+
+                if (children == null)
+                {
+                    continue;
+                }
+
+                for (int i = 0; i < children.Count; i++)
+                {
+                    EnqueueNode(children[i], queue, visited);
                 }
             }
-            catch (Exception ex)
+        }
+
+        private static void EnqueueNode(
+            GraphNodeStorage node,
+            Queue<GraphNodeStorage> queue,
+            HashSet<GraphNodeStorage> visited)
+        {
+            if (node != null && visited.Add(node))
             {
-                ModEntry.Instance?.Log.Warning("toolbox window failed: " + BoxName(box) + " " + ex.Message);
+                queue.Enqueue(node);
+            }
+        }
+
+        private static bool AcquireScratch(out Queue<GraphNodeStorage> queue, out HashSet<GraphNodeStorage> visited)
+        {
+            if (!scratchBusy)
+            {
+                scratchBusy = true;
+                queue = ScratchQueue;
+                visited = ScratchVisited;
+                return true;
+            }
+
+            queue = new Queue<GraphNodeStorage>(32);
+            visited = new HashSet<GraphNodeStorage>();
+            return false;
+        }
+
+        private static void ReleaseScratch(
+            bool borrowed,
+            Queue<GraphNodeStorage> queue,
+            HashSet<GraphNodeStorage> visited)
+        {
+            queue.Clear();
+            visited.Clear();
+            if (borrowed)
+            {
+                scratchBusy = false;
             }
         }
 
@@ -350,59 +418,19 @@ namespace ItemBadges
             return IsTool(identifier) || MatchesMagnifier(item);
         }
 
-        private static List<GameItem> SafeFindAllItem()
-        {
-            try
-            {
-                return PlayerStore.Instance != null ? PlayerStore.Instance.FindAllItem() : null;
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
-
-        private static List<GameItem> SafeOwnedItems()
-        {
-            try
-            {
-                return EmporiumEntry.Instance != null ? EmporiumEntry.Instance.GetAllOwnedItems() : null;
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
-
         private static int CountToolboxes()
         {
             int count = 0;
-            HashSet<GameItem> seen = new HashSet<GameItem>();
-            TryVisitList(SafeFindAllItem(), item =>
+            VisitAll(delegate(GameItem item)
             {
                 if (IsToolbox(item))
                 {
                     count++;
                 }
-            }, seen);
-            TryVisitList(SafeOwnedItems(), item =>
-            {
-                if (IsToolbox(item))
-                {
-                    count++;
-                }
-            }, seen);
+
+                return true;
+            });
             return count;
-        }
-
-        private static string BoxName(GameItem box)
-        {
-            if (box == null)
-            {
-                return "?";
-            }
-
-            return string.IsNullOrEmpty(box.name) ? box.identifier : box.name;
         }
         #endregion
     }

@@ -60,9 +60,21 @@ namespace ItemBadges
             PatchPostfix(
                 AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.RemoveContaminantFromContainer)),
                 nameof(OnItemArg0));
-            PatchPostfix(
+
+            // AddWater / EmptyContainer / RemoveMl 会对全部 41 种液体逐一 ModifyTag，引发父容器 41 次全员 Validate。
+            // 期间抑制中间态角标校验，结束后对目标容器统一刷新一次。
+            PatchPrefixFinalizer(
+                AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.AddWater)),
+                nameof(OnWaterBatchPrefix),
+                nameof(OnWaterBatchFinalizer));
+            PatchPrefixFinalizer(
                 AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.EmptyContainer)),
-                nameof(OnItemArg0));
+                nameof(OnWaterBatchPrefix),
+                nameof(OnWaterBatchFinalizer));
+            PatchPrefixFinalizer(
+                AccessTools.Method(typeof(WaterHelper), nameof(WaterHelper.RemoveMl)),
+                nameof(OnWaterBatchPrefix),
+                nameof(OnWaterBatchFinalizer));
 
             // 倒水与水质更新会清掉上次扫描/试纸标记，扫描状态需跨操作保留（见回调区说明）。
             PatchPostfix(
@@ -83,7 +95,10 @@ namespace ItemBadges
                 AccessTools.Method(typeof(MaterialCompactorHelper), "SetCount"),
                 nameof(OnItemArg0));
 
-            // 扫描与检查记录（未持有物品扫描后解锁真实品质显示）
+            // 扫描与检查记录（未持有物品扫描后解锁真实品质显示；试纸消耗后预约工具状态复查）
+            PatchPostfix(
+                AccessTools.Method(typeof(WaterTestHelper), nameof(WaterTestHelper.HandleWaterCheckTestingStrip)),
+                nameof(OnTestingStripSpent));
             PatchPostfix(
                 AccessTools.Method(typeof(WaterScannerUIManager), nameof(WaterScannerUIManager.Open)),
                 nameof(OnScannerOpenArg1));
@@ -103,10 +118,10 @@ namespace ItemBadges
                 AccessTools.Method(typeof(IngotPurityHelper), nameof(IngotPurityHelper.HandleIngotCheckAnalyser)),
                 nameof(OnScannedArg0));
 
-            // 所有权变化（购买后立刻刷新角标）
+            // 所有权变化（购买后立刻刷新角标；若涉及工具则预约帧末复查）
             PatchPostfix(
                 AccessTools.Method(typeof(GeneralHelper), nameof(GeneralHelper.SetItemOwned)),
-                nameof(OnItemArg0));
+                nameof(OnItemOwnedChanged));
         }
 
         public static void Remove()
@@ -172,6 +187,27 @@ namespace ItemBadges
                 ModEntry.Instance?.Log.Warning("LatePatches.Patch failed for " + target.Name + ": " + ex.Message);
             }
         }
+
+        private static void PatchPrefixFinalizer(MethodBase target, string prefixName, string finalizerName)
+        {
+            if (target == null)
+            {
+                ModEntry.Instance?.Log.Warning("LatePatches target not found for " + prefixName + "/" + finalizerName);
+                return;
+            }
+
+            try
+            {
+                MethodInfo prefix = AccessTools.Method(typeof(LatePatches), prefixName);
+                MethodInfo finalizer = AccessTools.Method(typeof(LatePatches), finalizerName);
+                harmony.Patch(target, prefix: new HarmonyMethod(prefix), finalizer: new HarmonyMethod(finalizer));
+                Patched.Add(target);
+            }
+            catch (Exception ex)
+            {
+                ModEntry.Instance?.Log.Warning("LatePatches.Patch failed for " + target.Name + ": " + ex.Message);
+            }
+        }
         #endregion
 
         #region MARK: 回调
@@ -183,6 +219,30 @@ namespace ItemBadges
         private static void OnItemArg1Apply(GameItem __1)
         {
             BadgeRenderer.ApplyItem(__1);
+        }
+
+        private static void OnWaterBatchPrefix()
+        {
+            BadgeRenderer.BeginValidateSuppression();
+        }
+
+        private static void OnWaterBatchFinalizer(GameItem __0, Exception __exception)
+        {
+            BadgeRenderer.EndValidateSuppression(__exception == null ? __0 : null);
+        }
+
+        private static void OnTestingStripSpent()
+        {
+            BadgeRenderer.ScheduleToolRefresh();
+        }
+
+        private static void OnItemOwnedChanged(GameItem __0)
+        {
+            BadgeRenderer.ApplyItem(__0);
+            if (ToolAccess.MayAffectTools(__0))
+            {
+                BadgeRenderer.ScheduleToolRefresh();
+            }
         }
 
         // UpdateWaterFeature 会在方法体内清掉 LAST_SCAN_RESULT_TAG 并（标签与实际不同时）清掉 STRIP_TESTED_TAG、把特征设为未暴露。

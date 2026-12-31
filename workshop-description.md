@@ -38,7 +38,7 @@
 
 ## 反馈
 
-遇到报错、显示错位或有改进建议，请附带游戏版本、模组版本（当前 v1.14）、你的操作、截图以及一段 `Player.log`：
+遇到报错、显示错位或有改进建议，请附带游戏版本、模组版本（当前 v1.15）、你的操作、截图以及一段 `Player.log`：
 
 - 创意工坊评论（本页）
 - GitHub Issues：[Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges/issues)
@@ -46,6 +46,10 @@
 源码：[Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges)
 
 ## 更新历史
+
+**v1.15**
+- 修复用水桶接水管时明显卡顿
+- 优化移动检测工具、试纸或往含工具的储物空间放东西时反复全量扫描导致的卡顿
 
 **v1.14**
 - 差异展示默认改为双角分别显示
@@ -120,11 +124,13 @@ Disable and restart. Display-only; saves and items stay untouched.
 
 ## Feedback
 
-Please include game version, mod version (v1.14), what happened, a screenshot, and `Player.log` in workshop comments or [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues).
+Please include game version, mod version (v1.15), what happened, a screenshot, and `Player.log` in workshop comments or [GitHub Issues](https://github.com/Chardexn/ItemBadges/issues).
 
 Source: [Chardexn/ItemBadges](https://github.com/Chardexn/ItemBadges)
 
 ## Changelog
+
+**v1.15** Fixed hitching when filling a jug from the tap; scanning tools/test strips or moving items into a space that already has testers no longer rescans the whole inventory every time.
 
 **v1.14** Split corners is now the default mismatch display; hold-key swap can choose whether real or label shows while idle; settings info tips are wider and wrap.
 

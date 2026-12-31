@@ -16,6 +16,7 @@ namespace ItemBadges
     {
         private const int InsetPx = 1;
         private const float AlternateIntervalSec = 1.0f;
+        private const int PruneInterval = 128;
 
         private static readonly ConditionalWeakTable<GameItemElement, Nodes> NodeTable =
             new ConditionalWeakTable<GameItemElement, Nodes>();
@@ -27,6 +28,9 @@ namespace ItemBadges
         private static bool loopRunning;
         private static bool showLabelPhase;
         private static bool holdKeyDown;
+        private static bool toolRefreshPending;
+        private static int suppressValidateDepth;
+        private static int trackedAddsSincePrune;
 
         #region MARK: 循环驱动
         public static void StartLoop()
@@ -45,6 +49,33 @@ namespace ItemBadges
             loopRunning = false;
             showLabelPhase = false;
             holdKeyDown = false;
+            toolRefreshPending = false;
+            suppressValidateDepth = 0;
+        }
+
+        public static void ScheduleToolRefresh()
+        {
+            toolRefreshPending = true;
+        }
+
+        public static bool IsValidateSuppressed => suppressValidateDepth > 0;
+
+        public static void BeginValidateSuppression()
+        {
+            suppressValidateDepth++;
+        }
+
+        public static void EndValidateSuppression(GameItem target)
+        {
+            if (suppressValidateDepth > 0)
+            {
+                suppressValidateDepth--;
+            }
+
+            if (suppressValidateDepth == 0 && target != null)
+            {
+                ApplyItem(target);
+            }
         }
 
         private static IEnumerator DualUpdateLoop()
@@ -52,6 +83,15 @@ namespace ItemBadges
             float elapsed = 0f;
             while (loopRunning)
             {
+                if (toolRefreshPending)
+                {
+                    toolRefreshPending = false;
+                    if (ToolAccess.RescanAndDetectChange())
+                    {
+                        RefreshAll(false);
+                    }
+                }
+
                 if (BadgeConfig.UseBothPurity)
                 {
                     DualDisplayMode mode = BadgeConfig.DualDisplay;
@@ -147,9 +187,14 @@ namespace ItemBadges
             }
         }
 
-        public static void RefreshAll()
+        public static void RefreshAll(bool rescanTools = false)
         {
-            ToolAccess.Invalidate();
+            if (rescanTools)
+            {
+                toolRefreshPending = false;
+                ToolAccess.Invalidate();
+            }
+
             PruneTracked();
             for (int i = 0; i < Tracked.Count; i++)
             {
@@ -162,6 +207,7 @@ namespace ItemBadges
 
         public static void RefreshWorld()
         {
+            toolRefreshPending = false;
             ToolAccess.Scan();
             ToolAccess.ForEachItem(ApplyItem);
         }
@@ -176,6 +222,7 @@ namespace ItemBadges
 
         private static void PruneTracked()
         {
+            trackedAddsSincePrune = 0;
             for (int i = Tracked.Count - 1; i >= 0; i--)
             {
                 if (!Tracked[i].TryGetTarget(out GameItemElement element) || element.IsDestroyed())
@@ -202,54 +249,85 @@ namespace ItemBadges
             if (!resolved.HasValue)
             {
                 nodes.HasDual = false;
-                Hide(nodes);
+                if (!nodes.StateInitialized || nodes.LastVisible)
+                {
+                    Hide(nodes);
+                    nodes.SetHidden();
+                }
+
                 return;
             }
 
             BadgeResult result = resolved.Value;
             nodes.HasDual = result.HasDual;
-            TreeNodeRender primaryNode = EnsureImage(ref nodes.Image, element.middle, "ItemBadge");
 
+            BadgeCorner corner = BadgeConfig.Corner;
+            int grid = UISettings.current.gridSize;
+            GridShape shape = element.modifiedShape;
+
+            Sprite primarySprite;
+            Sprite secondarySprite = null;
+            bool splitDual = false;
             if (!result.HasDual)
             {
-                HideSecondary(nodes);
-                Sprite sprite = BadgeSprite.Create(result.Primary, BadgeConfig.Style);
-                LayoutSprite(primaryNode, element, sprite, BadgeConfig.Corner, false);
+                primarySprite = BadgeSprite.Create(result.Primary, BadgeConfig.Style);
+            }
+            else
+            {
+                Badge real = result.Primary;
+                Badge label = result.Secondary.Value;
+                DualDisplayMode dualMode = BadgeConfig.DualDisplay;
+
+                if (dualMode == DualDisplayMode.SplitCorners)
+                {
+                    splitDual = true;
+                    primarySprite = BadgeSprite.Create(real, BadgeConfig.Style);
+                    secondarySprite = BadgeSprite.Create(label, BadgeConfig.Style, 1, BadgePalette.LabelBorder);
+                }
+                else if (dualMode == DualDisplayMode.Slash)
+                {
+                    primarySprite = BadgeSprite.CreateSlash(label, real, BadgeConfig.Style);
+                }
+                else
+                {
+                    bool showingLabel = dualMode == DualDisplayMode.HoldKey
+                        ? ShowingHoldLabel()
+                        : showLabelPhase;
+                    primarySprite = showingLabel
+                        ? BadgeSprite.Create(label, BadgeConfig.Style, 1, BadgePalette.LabelBorder)
+                        : BadgeSprite.Create(real, BadgeConfig.Style);
+                }
+            }
+
+            if (nodes.MatchesVisible(element.middle, primarySprite, secondarySprite, corner, splitDual, grid, shape))
+            {
+                if (splitDual)
+                {
+                    EnsureDualVisibleTop(nodes.Image, nodes.SecondaryImage);
+                }
+                else
+                {
+                    EnsureVisibleTop(nodes.Image);
+                }
+
                 return;
             }
 
-            Badge real = result.Primary;
-            Badge label = result.Secondary.Value;
-            DualDisplayMode dualMode = BadgeConfig.DualDisplay;
-
-            if (dualMode == DualDisplayMode.SplitCorners)
+            TreeNodeRender primaryNode = EnsureImage(ref nodes.Image, element.middle, "ItemBadge");
+            if (splitDual)
             {
-                BadgeCorner realCorner = BadgeConfig.Corner;
-                BadgeCorner labelCorner = OppositeHorizontal(realCorner);
-                Sprite realSprite = BadgeSprite.Create(real, BadgeConfig.Style);
-                Sprite labelSprite = BadgeSprite.Create(label, BadgeConfig.Style, 1, BadgePalette.LabelBorder);
+                BadgeCorner labelCorner = OppositeHorizontal(corner);
                 TreeNodeRender secondaryNode = EnsureImage(ref nodes.SecondaryImage, element.middle, "ItemBadgeLabel");
-                LayoutSprite(primaryNode, element, realSprite, realCorner, true);
-                LayoutSprite(secondaryNode, element, labelSprite, labelCorner, true);
-                return;
+                LayoutSprite(primaryNode, element, primarySprite, corner, true);
+                LayoutSprite(secondaryNode, element, secondarySprite, labelCorner, true);
             }
-
-            HideSecondary(nodes);
-
-            if (dualMode == DualDisplayMode.Slash)
+            else
             {
-                Sprite slashSprite = BadgeSprite.CreateSlash(label, real, BadgeConfig.Style);
-                LayoutSprite(primaryNode, element, slashSprite, BadgeConfig.Corner, false);
-                return;
+                HideSecondary(nodes);
+                LayoutSprite(primaryNode, element, primarySprite, corner, false);
             }
 
-            bool showingLabel = dualMode == DualDisplayMode.HoldKey
-                ? ShowingHoldLabel()
-                : showLabelPhase;
-            Sprite chosen = showingLabel
-                ? BadgeSprite.Create(label, BadgeConfig.Style, 1, BadgePalette.LabelBorder)
-                : BadgeSprite.Create(real, BadgeConfig.Style);
-            LayoutSprite(primaryNode, element, chosen, BadgeConfig.Corner, false);
+            nodes.SetVisible(primarySprite, secondarySprite, corner, splitDual, grid, shape);
         }
         #endregion
 
@@ -263,8 +341,13 @@ namespace ItemBadges
 
             Nodes created = new Nodes();
             NodeTable.Add(element, created);
-            PruneTracked();
             Tracked.Add(new WeakReference<GameItemElement>(element));
+            trackedAddsSincePrune++;
+            if (trackedAddsSincePrune >= PruneInterval)
+            {
+                PruneTracked();
+            }
+
             return created;
         }
 
@@ -285,6 +368,55 @@ namespace ItemBadges
             }
 
             return slot;
+        }
+
+        private static void EnsureVisibleTop(TreeNodeRender node)
+        {
+            if (node == null)
+            {
+                return;
+            }
+
+            if (node.image != null && !node.image.enabled)
+            {
+                node.image.enabled = true;
+            }
+
+            RectTransform rect = node.rectTransform;
+            Transform parent = rect != null ? rect.parent : null;
+            if (parent != null && rect.GetSiblingIndex() != parent.childCount - 1)
+            {
+                rect.SetAsLastSibling();
+            }
+        }
+
+        private static void EnsureDualVisibleTop(TreeNodeRender first, TreeNodeRender second)
+        {
+            if (first != null && first.image != null && !first.image.enabled)
+            {
+                first.image.enabled = true;
+            }
+
+            if (second != null && second.image != null && !second.image.enabled)
+            {
+                second.image.enabled = true;
+            }
+
+            RectTransform r1 = first != null ? first.rectTransform : null;
+            RectTransform r2 = second != null ? second.rectTransform : null;
+            Transform parent = r1 != null ? r1.parent : null;
+            if (parent == null || r2 == null || r2.parent != parent)
+            {
+                return;
+            }
+
+            // 只要两枚角标已在末尾两位，就不必调 SetAsLastSibling 弄脏 Canvas。
+            int minTopIndex = parent.childCount - 2;
+            if (r1.GetSiblingIndex() < minTopIndex || r2.GetSiblingIndex() < minTopIndex)
+            {
+                r1.SetAsLastSibling();
+                r2.SetAsLastSibling();
+            }
         }
         #endregion
 
@@ -318,7 +450,12 @@ namespace ItemBadges
             rect.localScale = Vector3.one;
             rect.anchorMin = new Vector2(0f, 1f);
             rect.anchorMax = new Vector2(0f, 1f);
-            rect.SetAsLastSibling();
+            Transform parent = rect.parent;
+            if (parent != null && rect.GetSiblingIndex() != parent.childCount - 1)
+            {
+                rect.SetAsLastSibling();
+            }
+
             rect.sizeDelta = new Vector2(width, height);
             ApplyVisualCorner(rect, element, corner, px, scale);
             node.image.sprite = sprite;
@@ -517,6 +654,112 @@ namespace ItemBadges
             public TreeNodeRender Image;
             public TreeNodeRender SecondaryImage;
             public bool HasDual;
+
+            public bool StateInitialized;
+            public bool LastVisible;
+            private Sprite lastPrimary;
+            private Sprite lastSecondary;
+            private BadgeCorner lastCorner;
+            private bool lastSplitDual;
+            private int lastGridSize;
+            private GridShape lastShape;
+            private int lastMinX;
+            private int lastMinY;
+            private int lastMaxX;
+            private int lastMaxY;
+            private int lastWidth;
+            private int lastHeight;
+            private int lastOrientation;
+            private bool lastFlipped;
+
+            public void SetHidden()
+            {
+                StateInitialized = true;
+                LastVisible = false;
+                lastPrimary = null;
+                lastSecondary = null;
+            }
+
+            public void SetVisible(
+                Sprite primary,
+                Sprite secondary,
+                BadgeCorner corner,
+                bool splitDual,
+                int gridSize,
+                GridShape shape)
+            {
+                StateInitialized = true;
+                LastVisible = true;
+                lastPrimary = primary;
+                lastSecondary = secondary;
+                lastCorner = corner;
+                lastSplitDual = splitDual;
+                lastGridSize = gridSize;
+                lastShape = shape;
+                if (shape != null)
+                {
+                    lastMinX = shape.minX;
+                    lastMinY = shape.minY;
+                    lastMaxX = shape.maxX;
+                    lastMaxY = shape.maxY;
+                    lastWidth = shape.width;
+                    lastHeight = shape.height;
+                    lastOrientation = shape.orientation;
+                    lastFlipped = shape.flipped;
+                }
+            }
+
+            public bool MatchesVisible(
+                TreeNodeRender parent,
+                Sprite primary,
+                Sprite secondary,
+                BadgeCorner corner,
+                bool splitDual,
+                int gridSize,
+                GridShape shape)
+            {
+                if (!StateInitialized || !LastVisible || Image == null || parent == null)
+                {
+                    return false;
+                }
+
+                if (Image.rectTransform.parent != parent.rectTransform)
+                {
+                    return false;
+                }
+
+                if (splitDual)
+                {
+                    if (SecondaryImage == null || SecondaryImage.rectTransform.parent != parent.rectTransform)
+                    {
+                        return false;
+                    }
+                }
+
+                if (!ReferenceEquals(lastPrimary, primary)
+                    || !ReferenceEquals(lastSecondary, secondary)
+                    || lastCorner != corner
+                    || lastSplitDual != splitDual
+                    || lastGridSize != gridSize
+                    || !ReferenceEquals(lastShape, shape))
+                {
+                    return false;
+                }
+
+                if (shape == null)
+                {
+                    return true;
+                }
+
+                return lastMinX == shape.minX
+                    && lastMinY == shape.minY
+                    && lastMaxX == shape.maxX
+                    && lastMaxY == shape.maxY
+                    && lastWidth == shape.width
+                    && lastHeight == shape.height
+                    && lastOrientation == shape.orientation
+                    && lastFlipped == shape.flipped;
+            }
         }
     }
 }
